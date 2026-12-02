@@ -31,12 +31,12 @@ export const updateCarSchema = z
         brand: carBaseSchema.brand.optional(),
         model: carBaseSchema.model.optional(),
         year: carBaseSchema.year.optional(),
-        nickname: carBaseSchema.nickname,
-        fuelType: carBaseSchema.fuelType,
-        horsepower: carBaseSchema.horsepower,
-        torque: carBaseSchema.torque,
-        transmission: carBaseSchema.transmission,
-        drivetrain: carBaseSchema.drivetrain,
+        nickname: carBaseSchema.nickname.nullable(),
+        fuelType: carBaseSchema.fuelType.nullable(),
+        horsepower: carBaseSchema.horsepower.nullable(),
+        torque: carBaseSchema.torque.nullable(),
+        transmission: carBaseSchema.transmission.nullable(),
+        drivetrain: carBaseSchema.drivetrain.nullable(),
     })
     .refine(
         (data) => Object.values(data).some((value) => value !== undefined),

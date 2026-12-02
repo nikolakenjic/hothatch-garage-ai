@@ -80,7 +80,9 @@ export const updateCarService = async (
 ) => {
     const car = await findOwnedCarOrFail(carId, userId);
 
-    car.set(data);
+    for (const [field, value] of Object.entries(data)) {
+        car.set(field, value === null ? undefined : value);
+    }
 
     await car.save();
 
