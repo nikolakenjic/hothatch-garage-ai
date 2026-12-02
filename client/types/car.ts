@@ -30,4 +30,14 @@ export type CreateCarInput = {
     drivetrain?: Drivetrain;
 };
 
-export type UpdateCarInput = Partial<CreateCarInput>;
+export type UpdateCarInput = {
+    brand?: string;
+    model?: string;
+    year?: number;
+    nickname?: string | null;
+    fuelType?: FuelType | null;
+    horsepower?: number | null;
+    torque?: number | null;
+    transmission?: Transmission | null;
+    drivetrain?: Drivetrain | null;
+};
