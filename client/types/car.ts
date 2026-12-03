@@ -41,3 +41,19 @@ export type UpdateCarInput = {
     transmission?: Transmission | null;
     drivetrain?: Drivetrain | null;
 };
+
+export type GetCarsOptions = {
+    page?: number;
+    limit?: number;
+    search?: string;
+};
+
+export type CarsPage = {
+    cars: Car[];
+    pagination: {
+        totalCars: number;
+        currentPage: number;
+        totalPages: number;
+        limit: number;
+    };
+};
