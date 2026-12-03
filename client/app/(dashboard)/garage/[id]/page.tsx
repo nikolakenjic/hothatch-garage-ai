@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {notFound} from 'next/navigation';
 import {ArrowLeft, Plus, Settings2} from 'lucide-react';
 
 import AddModificationForm from '@/app/(dashboard)/garage/_components/forms/AddModificationForm';
@@ -6,7 +7,8 @@ import EditCarForm from '@/app/(dashboard)/garage/_components/forms/EditCarForm'
 import {PageContainer} from '@/components/layout';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import CarService from '@/services/car.service';
+import {getServerCar} from '@/lib/cars/server-car';
+import {isNotFoundError} from '@/lib/errors';
 import ModificationService from '@/services/modification.service';
 import {getServerCookieHeader} from '@/lib/auth/server-auth';
 
@@ -19,6 +21,7 @@ type Props = {
 
 export default async function CarDetailPage({params}: Props) {
     const {id} = await params;
+    const car = await getServerCar(id);
     const cookieHeader = await getServerCookieHeader();
 
     const requestConfig = {
@@ -27,10 +30,14 @@ export default async function CarDetailPage({params}: Props) {
         },
     };
 
-    const [car, modifications] = await Promise.all([
-        CarService.getCarById(id, requestConfig),
-        ModificationService.getModifications(id, requestConfig),
-    ]);
+    const modifications = await ModificationService.getModifications(id, requestConfig)
+        .catch((error: unknown) => {
+            if (isNotFoundError(error)) {
+                notFound();
+            }
+
+            throw error;
+        });
 
     const totalSpent = modifications.reduce(
         (sum, modification) => sum + (modification.cost ?? 0),
