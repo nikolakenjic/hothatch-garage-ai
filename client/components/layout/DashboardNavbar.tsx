@@ -54,13 +54,13 @@ export default function DashboardNavbar() {
             <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
                 <Link
                     href="/garage"
-                    className="group flex shrink-0 items-center gap-2.5"
+                    className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                     <div className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/50 transition-colors group-hover:bg-muted">
-                        <Car className="size-4.5 text-foreground" />
+                        <Car className="size-4.5 text-foreground" aria-hidden="true" />
                     </div>
 
-                    <span className="hidden font-heading text-base font-bold tracking-tight text-foreground sm:inline">
+                    <span className="sr-only font-heading text-base font-bold tracking-tight text-foreground sm:not-sr-only">
                         {APP_NAME}
                     </span>
                 </Link>
@@ -85,15 +85,15 @@ export default function DashboardNavbar() {
                                 href={item.href}
                                 aria-current={isActive ? 'page' : undefined}
                                 className={[
-                                    'inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors',
+                                    'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                                     isActive
                                         ? 'bg-primary/10 text-primary border border-primary/20'
                                         : 'border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                                 ].join(' ')}
                             >
-                                <Icon className="size-4" />
+                                <Icon className="size-4" aria-hidden="true" />
 
-                                <span className="hidden md:inline">
+                                <span className="sr-only md:not-sr-only">
                                     {item.label}
                                 </span>
                             </Link>
@@ -108,18 +108,18 @@ export default function DashboardNavbar() {
                         <DropdownMenuTrigger asChild>
                             <Button
                                 variant="ghost"
-                                className="h-10 gap-2 px-2 sm:px-3"
+                                className="h-11 min-w-11 gap-2 px-2 sm:px-3"
                                 aria-label="Open account menu"
                             >
                                 <div className="flex size-7 items-center justify-center rounded-full border border-border bg-muted">
-                                    <UserRound className="size-3.5 text-muted-foreground" />
+                                    <UserRound className="size-3.5 text-muted-foreground" aria-hidden="true" />
                                 </div>
 
                                 <span className="hidden max-w-40 truncate text-sm font-medium lg:inline">
                                     {user.email}
                                 </span>
 
-                                <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" />
+                                <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
                             </Button>
                         </DropdownMenuTrigger>
 
@@ -140,7 +140,7 @@ export default function DashboardNavbar() {
                                 onClick={() => router.push('/settings')}
                                 className="gap-2"
                             >
-                                <Settings className="size-4" />
+                                <Settings className="size-4" aria-hidden="true" />
                                 Settings
                             </DropdownMenuItem>
 
@@ -150,7 +150,7 @@ export default function DashboardNavbar() {
                                 onClick={() => void logout()}
                                 className="gap-2 text-destructive focus:text-destructive"
                             >
-                                <LogOut className="size-4" />
+                                <LogOut className="size-4" aria-hidden="true" />
                                 Log out
                             </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -191,11 +191,11 @@ function ThemeMenu({currentTheme, setTheme}: ThemeMenuProps) {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="relative"
+                    className="relative size-11"
                     aria-label="Change theme"
                 >
-                    <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+                    <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
 
@@ -210,11 +210,11 @@ function ThemeMenu({currentTheme, setTheme}: ThemeMenuProps) {
                             onClick={() => setTheme(option.value)}
                             className="gap-2"
                         >
-                            <Icon className="size-4" />
+                            <Icon className="size-4" aria-hidden="true" />
 
                             <span className="flex-1">{option.label}</span>
 
-                            {isSelected ? <Check className="size-3.5" /> : null}
+                            {isSelected ? <Check className="size-3.5" aria-hidden="true" /> : null}
                         </DropdownMenuItem>
                     );
                 })}
