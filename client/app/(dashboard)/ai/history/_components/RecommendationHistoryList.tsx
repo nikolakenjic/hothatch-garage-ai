@@ -1,6 +1,7 @@
 import {Bot, CalendarDays, CarFront} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
+import RecommendationContent from '@/components/ai/RecommendationContent';
 import {RecommendationHistoryItem} from '@/types/ai';
 
 type RecommendationHistoryListProps = {
@@ -56,7 +57,7 @@ export default function RecommendationHistoryList({
                     className="overflow-hidden"
                 >
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
                                     {recommendationLabels[recommendation.type]}
@@ -73,9 +74,9 @@ export default function RecommendationHistoryList({
                                 ) : null}
                             </div>
 
-                            <p className="mt-4 line-clamp-4 whitespace-pre-wrap text-sm leading-7 text-foreground">
-                                {recommendation.content}
-                            </p>
+                            <div className="mt-4">
+                                <RecommendationContent content={recommendation.content} />
+                            </div>
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
