@@ -1,6 +1,7 @@
 import {History, Sparkles} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
+import RecommendationContent from '@/components/ai/RecommendationContent';
 import {RecommendationHistoryItem} from '@/types/ai';
 
 type RecentRecommendationProps = {
@@ -59,9 +60,9 @@ export default function RecentRecommendation({
                         </span>
                     </div>
 
-                    <p className="mt-5 whitespace-pre-wrap text-sm leading-7 text-foreground line-clamp-6">
-                        {recommendation.content}
-                    </p>
+                    <div className="mt-5">
+                        <RecommendationContent content={recommendation.content} />
+                    </div>
                 </div>
             )}
         </GlassPanel>
