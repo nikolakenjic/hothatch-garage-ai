@@ -125,7 +125,7 @@ export default function CarHeader({
                         />
 
                         <StatCard
-                            label="Total spent"
+                            label="Recorded cost"
                             value={currencyFormatter.format(totalSpent)}
                         />
 
