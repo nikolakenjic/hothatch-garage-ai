@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {getServerCookieHeader} from '@/lib/auth/server-auth';
+import {getServerCar} from '@/lib/cars/server-car';
 import {
     ArrowLeft,
     BrainCircuit,
@@ -11,7 +11,6 @@ import {
 import {PageContainer} from '@/components/layout';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import CarService from '@/services/car.service';
 
 import BuildPlanForm from './_components/BuildPlanForm';
 
@@ -22,13 +21,7 @@ type BuildPlanPageProps = {
 export default async function BuildPlanPage({params}: BuildPlanPageProps) {
     const {id} = await params;
 
-    const cookieHeader = await getServerCookieHeader();
-
-    const car = await CarService.getCarById(id, {
-        headers: {
-            Cookie: cookieHeader,
-        },
-    });
+    const car = await getServerCar(id);
 
     const vehicleName = `${car.brand} ${car.model}`;
 

@@ -1,12 +1,11 @@
 import {ReactNode} from 'react';
 import Link from 'next/link';
-import {getServerCookieHeader} from '@/lib/auth/server-auth';
+import {getServerCar} from '@/lib/cars/server-car';
 import {ArrowLeft, SearchCheck, ShieldCheck, Target} from 'lucide-react';
 
 import {PageContainer} from '@/components/layout';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import CarService from '@/services/car.service';
 
 import BuildReviewForm from './_components/BuildReviewForm';
 
@@ -17,13 +16,7 @@ type BuildReviewPageProps = {
 export default async function BuildReviewPage({params}: BuildReviewPageProps) {
     const {id} = await params;
 
-    const cookieHeader = await getServerCookieHeader();
-
-    const car = await CarService.getCarById(id, {
-        headers: {
-            Cookie: cookieHeader,
-        },
-    });
+    const car = await getServerCar(id);
 
     const vehicleName = `${car.brand} ${car.model}`;
 

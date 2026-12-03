@@ -1,6 +1,6 @@
 import {ReactNode} from 'react';
 import Link from 'next/link';
-import {getServerCookieHeader} from '@/lib/auth/server-auth';
+import {getServerCar} from '@/lib/cars/server-car';
 import {
     ArrowLeft,
     BrainCircuit,
@@ -12,7 +12,6 @@ import {
 import {PageContainer} from '@/components/layout';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import CarService from '@/services/car.service';
 
 import NextUpgradeForm from './_components/NextUpgradeForm';
 
@@ -23,13 +22,7 @@ type NextUpgradePageProps = {
 export default async function NextUpgradePage({params}: NextUpgradePageProps) {
     const {id} = await params;
 
-    const cookieHeader = await getServerCookieHeader();
-
-    const car = await CarService.getCarById(id, {
-        headers: {
-            Cookie: cookieHeader,
-        },
-    });
+    const car = await getServerCar(id);
 
     const vehicleName = `${car.brand} ${car.model}`;
 
