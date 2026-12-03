@@ -45,7 +45,7 @@ export const getMyCarsService = async (
     if (query.drivetrain) filter.drivetrain = query.drivetrain;
 
     const [cars, totalCars] = await Promise.all([
-        Car.find(filter).sort({createdAt: -1}).skip(skip).limit(limit),
+        Car.find(filter).sort({createdAt: -1, _id: -1}).skip(skip).limit(limit),
         Car.countDocuments(filter),
     ]);
 

@@ -12,7 +12,10 @@ export function proxy(request: NextRequest) {
     }
 
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-current-path', request.nextUrl.pathname);
+    requestHeaders.set(
+        'x-current-path',
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    );
 
     return NextResponse.next({
         request: {

@@ -5,9 +5,10 @@ import {PageHeader} from '@/components/layout';
 
 type GarageHeaderProps = {
     carsCount: number;
+    search?: string;
 };
 
-export default function GarageHeader({carsCount}: GarageHeaderProps) {
+export default function GarageHeader({carsCount, search = ''}: GarageHeaderProps) {
     const vehiclesLabel = `${carsCount} ${
         carsCount === 1 ? 'vehicle' : 'vehicles'
     }`;
@@ -17,7 +18,9 @@ export default function GarageHeader({carsCount}: GarageHeaderProps) {
             eyebrow="Personal garage"
             title="My Garage"
             description={
-                carsCount === 0
+                search
+                    ? `Found ${vehiclesLabel} matching "${search}".`
+                    : carsCount === 0
                     ? 'Add your first car to begin tracking specifications, modifications, costs, and AI recommendations.'
                     : `Manage ${vehiclesLabel} and keep every build decision organized in one focused workspace.`
             }
@@ -27,7 +30,7 @@ export default function GarageHeader({carsCount}: GarageHeaderProps) {
                         icon={
                             <CarFront className="size-4" aria-hidden="true" />
                         }
-                        label="Vehicles"
+                        label={search ? 'Matches' : 'Vehicles'}
                         value={carsCount}
                     />
 
