@@ -6,6 +6,7 @@ import {
     CircleDollarSign,
     Fuel,
     Gauge,
+    History,
     Layers3,
     Settings2,
     Sparkles,
@@ -217,6 +218,12 @@ export default function CarHeader({
                             );
                         })}
                     </div>
+                    <Button asChild variant="secondary" className="mt-3 h-11 w-full">
+                        <Link href={`/garage/${id}/ai-history`}>
+                            <History className="size-4" aria-hidden="true" />
+                            View saved AI advice
+                        </Link>
+                    </Button>
                 </section>
             </div>
         </GlassPanel>
