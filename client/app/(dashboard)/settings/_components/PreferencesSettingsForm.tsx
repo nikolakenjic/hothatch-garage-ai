@@ -4,18 +4,17 @@ import {useEffect} from 'react';
 import {useTheme} from 'next-themes';
 import {useForm, useWatch} from 'react-hook-form';
 import {toast} from 'sonner';
-import {Bell, Moon, Save} from 'lucide-react';
+import {Moon, Save} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
 import {useAuth} from '@/context/AuthContext';
 import {getErrorMessage} from '@/lib/errors';
 import UserService from '@/services/user.service';
-import {ThemePreference, User} from '@/types/user';
+import type {ThemePreference, User} from '@/types/user';
 
 type PreferencesSettingsInput = {
     theme: ThemePreference;
-    emailNotifications: boolean;
 };
 
 type PreferencesSettingsFormProps = {
@@ -46,7 +45,6 @@ export default function PreferencesSettingsForm({
     } = useForm<PreferencesSettingsInput>({
         defaultValues: {
             theme: user.preferences.theme,
-            emailNotifications: user.preferences.emailNotifications,
         },
     });
 
@@ -55,33 +53,21 @@ export default function PreferencesSettingsForm({
         name: 'theme',
     });
 
-    const emailNotifications = useWatch({
-        control,
-        name: 'emailNotifications',
-    });
-
     useEffect(() => {
-        reset({
-            theme: user.preferences.theme,
-            emailNotifications: user.preferences.emailNotifications,
-        });
-    }, [reset, user.preferences]);
+        reset({theme: user.preferences.theme});
+    }, [reset, user.preferences.theme]);
 
     const onSubmit = async (data: PreferencesSettingsInput) => {
         try {
             const updatedUser = await UserService.updateSettings({
-                preferences: data,
+                preferences: {theme: data.theme},
             });
 
             updateUser(updatedUser);
             setTheme(updatedUser.preferences.theme);
+            reset({theme: updatedUser.preferences.theme});
 
-            reset({
-                theme: updatedUser.preferences.theme,
-                emailNotifications: updatedUser.preferences.emailNotifications,
-            });
-
-            toast.success('Preferences updated successfully');
+            toast.success('Theme updated successfully');
         } catch (error) {
             toast.error(getErrorMessage(error));
         }
@@ -96,18 +82,22 @@ export default function PreferencesSettingsForm({
 
                 <div>
                     <p className="eyebrow">Application</p>
-
-                    <h2 className="section-title mt-2">Preferences</h2>
-
+                    <h2 className="section-title mt-2">Appearance</h2>
                     <p className="body-text mt-2">
-                        Manage your visual theme and account notifications.
+                        Choose a light, dark or system theme.
                     </p>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-6">
-                <div>
-                    <p className="text-sm font-medium text-foreground">Theme</p>
+            <form
+                onSubmit={handleSubmit(onSubmit)}
+                aria-busy={isSubmitting}
+                className="mt-7 space-y-6"
+            >
+                <fieldset disabled={isSubmitting}>
+                    <legend className="text-sm font-medium text-foreground">
+                        Theme
+                    </legend>
 
                     <div className="mt-3 grid grid-cols-3 gap-2">
                         {themeOptions.map((option) => {
@@ -118,6 +108,7 @@ export default function PreferencesSettingsForm({
                                     key={option.value}
                                     type="button"
                                     variant={isSelected ? 'default' : 'outline'}
+                                    className="h-11"
                                     onClick={() =>
                                         setValue('theme', option.value, {
                                             shouldDirty: true,
@@ -130,55 +121,19 @@ export default function PreferencesSettingsForm({
                             );
                         })}
                     </div>
-                </div>
-
-                <div className="flex items-start justify-between gap-4 rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
-                    <div className="flex gap-3">
-                        <Bell
-                            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-
-                        <div>
-                            <p className="text-sm font-medium text-foreground">
-                                Email notifications
-                            </p>
-
-                            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                                Receive important account and garage updates by
-                                email.
-                            </p>
-                        </div>
-                    </div>
-
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant={emailNotifications ? 'default' : 'outline'}
-                        onClick={() =>
-                            setValue(
-                                'emailNotifications',
-                                !emailNotifications,
-                                {shouldDirty: true},
-                            )
-                        }
-                        aria-pressed={emailNotifications}
-                    >
-                        {emailNotifications ? 'Enabled' : 'Disabled'}
-                    </Button>
-                </div>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        System follows your device&apos;s appearance setting.
+                    </p>
+                </fieldset>
 
                 <div className="flex justify-end border-t border-border-subtle pt-5">
                     <Button
                         type="submit"
                         disabled={isSubmitting || !isDirty}
-                        className="font-semibold"
+                        className="h-11 font-semibold"
                     >
                         <Save className="size-4" aria-hidden="true" />
-
-                        {isSubmitting
-                            ? 'Saving preferences...'
-                            : 'Save preferences'}
+                        {isSubmitting ? 'Saving theme...' : 'Save theme'}
                     </Button>
                 </div>
             </form>
