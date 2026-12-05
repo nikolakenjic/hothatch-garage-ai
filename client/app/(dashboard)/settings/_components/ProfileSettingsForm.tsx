@@ -104,7 +104,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
 
                     <p className="body-text mt-2">
                         Manage the information displayed across your account and
-                        future public profile.
+                        public profile.
                     </p>
                 </div>
             </div>

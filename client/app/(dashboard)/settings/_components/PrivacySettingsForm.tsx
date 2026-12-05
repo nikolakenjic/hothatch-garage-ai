@@ -1,9 +1,10 @@
 'use client';
 
 import {useEffect} from 'react';
+import Link from 'next/link';
 import {useForm, useWatch} from 'react-hook-form';
 import {toast} from 'sonner';
-import {Eye, Save, ShieldCheck} from 'lucide-react';
+import {ExternalLink, Eye, Save, ShieldCheck} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
@@ -33,7 +34,7 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
     } = useForm<PrivacySettingsInput>({
         defaultValues: {
             publicProfile: user.privacy.publicProfile,
-            publicGarage: user.privacy.publicGarage,
+            publicGarage: user.privacy.publicProfile && user.privacy.publicGarage,
         },
     });
 
@@ -50,21 +51,33 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
     useEffect(() => {
         reset({
             publicProfile: user.privacy.publicProfile,
-            publicGarage: user.privacy.publicGarage,
+            publicGarage: user.privacy.publicProfile && user.privacy.publicGarage,
         });
-    }, [reset, user.privacy]);
+    }, [reset, user.privacy.publicProfile, user.privacy.publicGarage]);
+
+    const togglePublicProfile = () => {
+        const nextPublicProfile = !publicProfile;
+        setValue('publicProfile', nextPublicProfile, {shouldDirty: true});
+
+        if (!nextPublicProfile) {
+            setValue('publicGarage', false, {shouldDirty: true});
+        }
+    };
 
     const onSubmit = async (data: PrivacySettingsInput) => {
         try {
             const updatedUser = await UserService.updateSettings({
-                privacy: data,
+                privacy: {
+                    publicProfile: data.publicProfile,
+                    publicGarage: data.publicProfile && data.publicGarage,
+                },
             });
 
             updateUser(updatedUser);
 
             reset({
                 publicProfile: updatedUser.privacy.publicProfile,
-                publicGarage: updatedUser.privacy.publicGarage,
+                publicGarage: updatedUser.privacy.publicProfile && updatedUser.privacy.publicGarage,
             });
 
             toast.success('Privacy settings updated successfully');
@@ -91,23 +104,20 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
+            <form onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting} className="mt-7 space-y-4">
                 <PrivacyOption
                     title="Public profile"
                     description="Allow people to open your profile using your username."
                     enabled={publicProfile}
-                    onToggle={() =>
-                        setValue('publicProfile', !publicProfile, {
-                            shouldDirty: true,
-                        })
-                    }
+                    disabled={isSubmitting}
+                    onToggle={togglePublicProfile}
                 />
 
                 <PrivacyOption
                     title="Public garage"
                     description="Allow visitors to see your vehicles, modification count, and total modification spending on your public profile."
                     enabled={publicGarage}
-                    disabled={!publicProfile}
+                    disabled={isSubmitting || !publicProfile}
                     onToggle={() =>
                         setValue('publicGarage', !publicGarage, {
                             shouldDirty: true,
@@ -115,21 +125,16 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                     }
                 />
 
-                {!publicProfile && publicGarage ? (
-                    <p className="text-sm text-destructive">
-                        A public garage requires a public profile.
-                    </p>
-                ) : null}
+                <p className="text-sm leading-6 text-muted-foreground">
+                    Making your profile private also makes your garage private.
+                    Changes take effect when you save.
+                </p>
 
                 <div className="flex justify-end border-t border-border-subtle pt-5">
                     <Button
                         type="submit"
-                        disabled={
-                            isSubmitting ||
-                            !isDirty ||
-                            (!publicProfile && publicGarage)
-                        }
-                        className="font-semibold"
+                        disabled={isSubmitting || !isDirty}
+                        className="h-11 font-semibold"
                     >
                         <Save className="size-4" aria-hidden="true" />
 
@@ -137,6 +142,32 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                     </Button>
                 </div>
             </form>
+
+            <div className="mt-5 space-y-3 border-t border-border-subtle pt-5">
+                {user.username && user.privacy.publicProfile ? (
+                    <Button asChild variant="outline" className="h-11 w-full">
+                        <Link
+                            href={`/u/${encodeURIComponent(user.username)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            prefetch={false}
+                        >
+                            <ExternalLink className="size-4" aria-hidden="true" />
+                            View public profile
+                            <span className="sr-only"> (opens in a new tab)</span>
+                        </Link>
+                    </Button>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        {!user.username
+                            ? 'Add a username in Profile information to get your public profile link.'
+                            : 'Your profile is currently private.'}
+                    </p>
+                )}
+                <p className="text-xs leading-5 text-muted-foreground">
+                    The profile link reflects your saved privacy settings.
+                </p>
+            </div>
         </GlassPanel>
     );
 }
@@ -178,6 +209,8 @@ function PrivacyOption({
             <Button
                 type="button"
                 size="sm"
+                className="h-11 min-w-20"
+                aria-label={title}
                 variant={enabled ? 'default' : 'outline'}
                 disabled={disabled}
                 onClick={onToggle}
