@@ -8,6 +8,7 @@ import {z} from 'zod';
 import {Bot, LoaderCircle, RotateCcw, Sparkles} from 'lucide-react';
 
 import {Button} from '@/components/ui/button';
+import GeneratedRecommendationContent from '@/components/ai/GeneratedRecommendationContent';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {getErrorMessage} from '@/lib/errors';
@@ -80,11 +81,10 @@ export default function BuildPlanForm({carId}: BuildPlanFormProps) {
                     </div>
                 </div>
 
-                <div className="mt-6 rounded-xl border border-border-subtle bg-surface-muted/40 p-5">
-                    <p className="whitespace-pre-wrap text-sm leading-7 text-foreground">
-                        {recommendation.content}
-                    </p>
-                </div>
+                <GeneratedRecommendationContent
+                    content={recommendation.content}
+                    historyHref={`/garage/${carId}/ai-history`}
+                />
 
                 <Button
                     type="button"
