@@ -52,6 +52,22 @@ export default class AiService {
         );
     }
 
+    static async getRecommendationsByCar(
+        carId: string,
+        options: Pick<GetRecommendationsOptions, 'page' | 'limit'> = {},
+        config?: AxiosRequestConfig,
+    ): Promise<RecommendationsResponse> {
+        const params = new URLSearchParams();
+        if (options.page !== undefined) params.set('page', String(options.page));
+        if (options.limit !== undefined) params.set('limit', String(options.limit));
+        const query = params.toString();
+
+        return BaseService.get<RecommendationsResponse>(
+            `${this.ENDPOINT}/recommendations/car/${encodeURIComponent(carId)}${query ? `?${query}` : ''}`,
+            config,
+        );
+    }
+
     static async recommendCar(
         data: RecommendCarInput,
         config?: AxiosRequestConfig,

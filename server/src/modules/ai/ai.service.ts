@@ -62,7 +62,7 @@ export const getRecommendationsService = async (
     const [recommendations, total] = await Promise.all([
         AIRecommendation.find(filter)
             .select('car type input content createdAt updatedAt')
-            .sort({createdAt: -1})
+            .sort({createdAt: -1, _id: -1})
             .skip(skip)
             .limit(limit)
             .lean(),
@@ -97,7 +97,7 @@ export const getRecommendationsByCarService = async (
     const [recommendations, total] = await Promise.all([
         AIRecommendation.find(filter)
             .select('car type input content createdAt updatedAt')
-            .sort({createdAt: -1})
+            .sort({createdAt: -1, _id: -1})
             .skip(skip)
             .limit(limit)
             .lean(),

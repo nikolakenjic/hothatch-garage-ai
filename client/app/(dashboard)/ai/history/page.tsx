@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {getServerCookieHeader} from '@/lib/auth/server-auth';
-import {ArrowLeft, ChevronLeft, ChevronRight, History} from 'lucide-react';
+import {ArrowLeft, History} from 'lucide-react';
 
 import {PageContainer} from '@/components/layout';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
 import AiService from '@/services/ai.service';
 
-import RecommendationHistoryList from './_components/RecommendationHistoryList';
+import RecommendationHistoryList from '@/components/ai/RecommendationHistoryList';
+import RecommendationPagination from '@/components/ai/RecommendationPagination';
 
 type AIHistoryPageProps = {
     searchParams?: Promise<{
@@ -51,9 +52,6 @@ export default async function AIHistoryPage({
         redirect(`/ai/history?page=${pagination.totalPages}`);
     }
 
-    const hasPreviousPage = pagination.page > 1;
-    const hasNextPage = pagination.page < pagination.totalPages;
-
     return (
         <main className="page-shell">
             <PageContainer className="space-y-8 py-8 md:py-10">
@@ -92,60 +90,7 @@ export default async function AIHistoryPage({
 
                 <RecommendationHistoryList recommendations={recommendations} />
 
-                {pagination.totalPages > 1 ? (
-                    <nav
-                        aria-label="Recommendation history pagination"
-                        className="flex items-center justify-between gap-4"
-                    >
-                        {hasPreviousPage ? (
-                            <Button asChild variant="outline">
-                                <Link
-                                    href={`/ai/history?page=${pagination.page - 1}`}
-                                >
-                                    <ChevronLeft
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                    Previous
-                                </Link>
-                            </Button>
-                        ) : (
-                            <Button variant="outline" disabled>
-                                <ChevronLeft
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                                Previous
-                            </Button>
-                        )}
-
-                        <p className="text-sm text-muted-foreground">
-                            Page {pagination.page} of {pagination.totalPages}
-                        </p>
-
-                        {hasNextPage ? (
-                            <Button asChild variant="outline">
-                                <Link
-                                    href={`/ai/history?page=${pagination.page + 1}`}
-                                >
-                                    Next
-                                    <ChevronRight
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                </Link>
-                            </Button>
-                        ) : (
-                            <Button variant="outline" disabled>
-                                Next
-                                <ChevronRight
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            </Button>
-                        )}
-                    </nav>
-                ) : null}
+                <RecommendationPagination pagination={pagination} basePath="/ai/history" />
             </PageContainer>
         </main>
     );
