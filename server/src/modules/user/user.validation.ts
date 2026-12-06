@@ -20,7 +20,12 @@ export const updateProfileSchema = z
 
         avatarUrl: z
             .string()
+            .trim()
             .url('Avatar must be a valid URL')
+            .refine(
+                (value) => /^https?:\/\//i.test(value),
+                'Avatar must use an HTTP or HTTPS URL',
+            )
             .nullable()
             .optional(),
     })
