@@ -4,7 +4,6 @@ import {ReactNode} from 'react';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useForm} from 'react-hook-form';
 import {toast} from 'sonner';
-import {z} from 'zod';
 import {Save, UserRound} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
@@ -13,36 +12,12 @@ import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {useAuth} from '@/context/AuthContext';
 import {getErrorMessage} from '@/lib/errors';
+import {
+    profileSettingsSchema,
+    type ProfileSettingsInput,
+} from '@/lib/validations/profile';
 import UserService from '@/services/user.service';
 import {User} from '@/types/user';
-
-const profileSettingsSchema = z.object({
-    username: z
-        .string()
-        .trim()
-        .min(3, 'Username must be at least 3 characters')
-        .max(30, 'Username must be at most 30 characters')
-        .regex(
-            /^[a-zA-Z0-9_]+$/,
-            'Username can only contain letters, numbers and underscores',
-        )
-        .or(z.literal('')),
-
-    displayName: z
-        .string()
-        .trim()
-        .max(50, 'Display name must be at most 50 characters'),
-
-    bio: z.string().trim().max(300, 'Bio must be at most 300 characters'),
-
-    avatarUrl: z
-        .string()
-        .trim()
-        .url('Avatar must be a valid URL')
-        .or(z.literal('')),
-});
-
-type ProfileSettingsInput = z.infer<typeof profileSettingsSchema>;
 
 type ProfileSettingsFormProps = {
     user: User;
@@ -123,7 +98,11 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         <Input
                             id="display-name"
                             placeholder="Nikola"
+                            maxLength={50}
                             aria-invalid={Boolean(errors.displayName)}
+                            aria-describedby={
+                                errors.displayName ? 'display-name-error' : undefined
+                            }
                             {...register('displayName')}
                             className="h-11 border-border-subtle bg-background/70"
                         />
@@ -137,7 +116,11 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         <Input
                             id="username"
                             placeholder="nikola_gtd"
+                            maxLength={30}
                             aria-invalid={Boolean(errors.username)}
+                            aria-describedby={
+                                errors.username ? 'username-error' : undefined
+                            }
                             {...register('username')}
                             className="h-11 border-border-subtle bg-background/70"
                         />
@@ -154,9 +137,20 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         type="url"
                         placeholder="https://example.com/avatar.jpg"
                         aria-invalid={Boolean(errors.avatarUrl)}
+                        aria-describedby={
+                            errors.avatarUrl
+                                ? 'avatar-url-help avatar-url-error'
+                                : 'avatar-url-help'
+                        }
                         {...register('avatarUrl')}
                         className="h-11 border-border-subtle bg-background/70"
                     />
+                    <p
+                        id="avatar-url-help"
+                        className="text-sm text-muted-foreground"
+                    >
+                        Use a direct HTTP or HTTPS link to an image.
+                    </p>
                 </FormField>
 
                 <FormField id="bio" label="Bio" error={errors.bio?.message}>
@@ -164,7 +158,9 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         id="bio"
                         rows={5}
                         placeholder="Hot hatch enthusiast focused on clean OEM+ builds."
+                        maxLength={300}
                         aria-invalid={Boolean(errors.bio)}
+                        aria-describedby={errors.bio ? 'bio-error' : undefined}
                         {...register('bio')}
                         className="flex w-full resize-y rounded-lg border border-border-subtle bg-background/70 px-3.5 py-3 text-sm shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
                     />

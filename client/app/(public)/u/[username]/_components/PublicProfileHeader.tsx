@@ -16,24 +16,42 @@ const memberSinceFormatter = new Intl.DateTimeFormat('en-GB', {
     year: 'numeric',
 });
 
+function getAvatarUrl(value: string | undefined): string | null {
+    if (!value) {
+        return null;
+    }
+
+    try {
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:'
+            ? url.href
+            : null;
+    } catch {
+        return null;
+    }
+}
+
 export default function PublicProfileHeader({
     profile,
 }: PublicProfileHeaderProps) {
-    const [imageError, setImageError] = useState(false);
-    const displayName = profile.displayName ?? profile.username;
+    const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+    const avatarUrl = getAvatarUrl(profile.avatarUrl);
+    const displayName = profile.displayName?.trim() || profile.username;
     const initial = displayName.charAt(0).toUpperCase();
 
     return (
         <GlassPanel variant="elevated" className="overflow-hidden">
             <div className="flex flex-col gap-8 p-6 md:p-8 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                    {profile.avatarUrl && !imageError ? (
+                    {avatarUrl && failedAvatarUrl !== avatarUrl ? (
                         <Image
-                            src={profile.avatarUrl}
+                            src={avatarUrl}
                             alt={`${displayName} profile`}
                             width={96}
                             height={96}
-                            onError={() => setImageError(true)}
+                            unoptimized
+                            referrerPolicy="no-referrer"
+                            onError={() => setFailedAvatarUrl(avatarUrl)}
                             className="size-24 shrink-0 rounded-3xl border border-border-subtle object-cover shadow-sm"
                         />
                     ) : (
