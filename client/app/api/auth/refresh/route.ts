@@ -1,52 +1,35 @@
 import {NextRequest, NextResponse} from 'next/server';
 
+import {getSafeSessionReturnTo} from '@/lib/auth/return-to';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
     throw new Error('NEXT_PUBLIC_API_URL is not configured');
 }
 
-function getSafeReturnTo(request: NextRequest): string {
-    const returnTo = request.nextUrl.searchParams.get('returnTo');
-
-    if (
-        !returnTo ||
-        !returnTo.startsWith('/') ||
-        returnTo.startsWith('//') ||
-        returnTo.includes('\\') ||
-        /[\u0000-\u001F\u007F]/.test(returnTo)
-    ) {
-        return '/garage';
-    }
-
-    try {
-        const target = new URL(returnTo, request.url);
-
-        if (target.origin !== request.nextUrl.origin) {
-            return '/garage';
-        }
-
-        return `${target.pathname}${target.search}${target.hash}`;
-    } catch {
-        return '/garage';
-    }
+function denyCrossSiteRefresh() {
+    return NextResponse.json(
+        {message: 'Cross-site refresh is not allowed'},
+        {status: 403, headers: {'Cache-Control': 'no-store'}},
+    );
 }
 
-async function refreshSession(request: NextRequest) {
-    const cookieHeader = request.headers.get('cookie') ?? '';
+export async function POST(request: NextRequest) {
+    if (request.headers.get('sec-fetch-site') === 'cross-site') {
+        return denyCrossSiteRefresh();
+    }
 
     const backendResponse = await fetch(`${API_URL}/auth/refresh`, {
         method: 'POST',
-        headers: {
-            Cookie: cookieHeader,
-        },
+        headers: {Cookie: request.headers.get('cookie') ?? ''},
         cache: 'no-store',
     });
 
     const data = await backendResponse.json();
-
     const response = NextResponse.json(data, {
         status: backendResponse.status,
+        headers: {'Cache-Control': 'no-store'},
     });
 
     for (const cookie of backendResponse.headers.getSetCookie()) {
@@ -56,48 +39,25 @@ async function refreshSession(request: NextRequest) {
     return response;
 }
 
-export async function POST(request: NextRequest) {
-    return refreshSession(request);
-}
-
 export async function GET(request: NextRequest) {
     const fetchSite = request.headers.get('sec-fetch-site');
+    const isUserNavigation =
+        request.headers.get('sec-fetch-mode') === 'navigate' &&
+        request.headers.get('sec-fetch-dest') === 'document' &&
+        request.headers.get('sec-fetch-user') === '?1';
 
-    if (fetchSite === 'cross-site') {
-        return NextResponse.json(
-            {message: 'Cross-site refresh is not allowed'},
-            {status: 403},
-        );
+    if (fetchSite === 'cross-site' && !isUserNavigation) {
+        return denyCrossSiteRefresh();
     }
 
-    const safeReturnTo = getSafeReturnTo(request);
+    // GET can be prefetched by Next.js; only the mounted page may start rotation.
+    const target = new URL('/session/refresh', request.url);
+    target.searchParams.set(
+        'returnTo',
+        getSafeSessionReturnTo(request.nextUrl.searchParams.get('returnTo')),
+    );
 
-    const cookieHeader = request.headers.get('cookie') ?? '';
-
-    const backendResponse = await fetch(`${API_URL}/auth/refresh`, {
-        method: 'POST',
-        headers: {
-            Cookie: cookieHeader,
-        },
-        cache: 'no-store',
-    });
-
-    if (backendResponse.status === 401) {
-        return NextResponse.redirect(new URL('/login', request.url));
-    }
-
-    if (!backendResponse.ok) {
-        return NextResponse.json(
-            {message: 'Unable to refresh session'},
-            {status: 502},
-        );
-    }
-
-    const response = NextResponse.redirect(new URL(safeReturnTo, request.url));
-
-    for (const cookie of backendResponse.headers.getSetCookie()) {
-        response.headers.append('Set-Cookie', cookie);
-    }
-
+    const response = NextResponse.redirect(target);
+    response.headers.set('Cache-Control', 'no-store');
     return response;
 }

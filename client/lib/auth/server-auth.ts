@@ -1,24 +1,44 @@
 import 'server-only';
-import {cookies} from 'next/headers';
+
+import {cache} from 'react';
+import {cookies, headers} from 'next/headers';
+import {redirect} from 'next/navigation';
+
+import {isUnauthorizedError} from '@/lib/errors';
 import AuthService from '@/services/auth.service';
 
-export async function getServerCookieHeader(): Promise<string> {
+const getServerSession = cache(async () => {
     const cookieStore = await cookies();
-
-    return cookieStore
+    const cookieHeader = cookieStore
         .getAll()
         .map(({name, value}) => `${name}=${value}`)
         .join('; ');
+
+    try {
+        const response = await AuthService.getMe({
+            headers: {Cookie: cookieHeader},
+        });
+
+        return {cookieHeader, user: response.user};
+    } catch (error) {
+        if (isUnauthorizedError(error)) {
+            const requestHeaders = await headers();
+            const currentPath = requestHeaders.get('x-current-path') ?? '/garage';
+            redirect(
+                `/api/auth/refresh?returnTo=${encodeURIComponent(currentPath)}`,
+            );
+        }
+
+        throw error;
+    }
+});
+
+export async function getServerCookieHeader(): Promise<string> {
+    const session = await getServerSession();
+    return session.cookieHeader;
 }
 
 export async function getServerAuthenticatedUser() {
-    const cookieHeader = await getServerCookieHeader();
-
-    const response = await AuthService.getMe({
-        headers: {
-            Cookie: cookieHeader,
-        },
-    });
-
-    return response.user;
+    const session = await getServerSession();
+    return session.user;
 }
