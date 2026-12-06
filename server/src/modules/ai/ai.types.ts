@@ -1,3 +1,5 @@
+import type {ICar} from '../car/car.model';
+
 export enum AIRecommendationType {
     NEXT_UPGRADE = 'next-upgrade',
     NEXT_UPGRADE_ADVISOR = 'next-upgrade-advisor',
@@ -7,11 +9,17 @@ export enum AIRecommendationType {
     BUILD_PLAN = 'build-plan',
 }
 
-export type CarPromptInput = {
-    brand: string;
-    model: string;
-    year: number;
-};
+export type CarPromptInput = Pick<
+    ICar,
+    | 'brand'
+    | 'model'
+    | 'year'
+    | 'fuelType'
+    | 'horsepower'
+    | 'torque'
+    | 'transmission'
+    | 'drivetrain'
+>;
 
 export type ModificationPromptInput = {
     title: string;
