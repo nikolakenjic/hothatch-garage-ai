@@ -29,6 +29,32 @@ Prioritize realistic, safe, road-appropriate advice.
 Do not invent installed modifications or facts that were not provided.
 `.trim();
 
+const VEHICLE_CONTEXT_INSTRUCTIONS = `
+Use the supplied vehicle specifications when assessing compatibility and recommending upgrades.
+A value marked "Not provided" is unknown. Do not infer the engine variant, fuel type, power, torque, transmission or drivetrain from the model name or year.
+Treat power and torque as user-recorded values, not proof of a factory specification or a completed tune.
+
+Interpret modification statuses as follows:
+- planned: an intended upgrade, not an installed part.
+- ordered: an ordered part that is not yet installed.
+- installed: part of the current build.
+- removed: no longer part of the current build.
+Do not credit planned, ordered or removed parts as installed upgrades.
+Recorded modification costs are in EUR. Do not treat a planned cost as money already spent.
+`.trim();
+
+const formatCarDetails = (car: CarPromptInput): string =>
+    [
+        `- Brand: ${car.brand}`,
+        `- Model: ${car.model}`,
+        `- Year: ${car.year}`,
+        `- Fuel type: ${car.fuelType ?? 'Not provided'}`,
+        `- Power: ${car.horsepower != null ? `${car.horsepower} hp` : 'Not provided'}`,
+        `- Torque: ${car.torque != null ? `${car.torque} Nm` : 'Not provided'}`,
+        `- Transmission: ${car.transmission ?? 'Not provided'}`,
+        `- Drivetrain: ${car.drivetrain ?? 'Not provided'}`,
+    ].join('\n');
+
 const formatModsList = (modifications: ModificationPromptInput[]): string => {
     if (modifications.length === 0) {
         return 'No modifications added yet.';
@@ -38,7 +64,9 @@ const formatModsList = (modifications: ModificationPromptInput[]): string => {
         .map((mod) => {
             const brand = mod.brand ? ` | Brand: ${mod.brand}` : '';
 
-            const cost = mod.cost !== undefined ? ` | Cost: ${mod.cost}` : '';
+            const cost = mod.cost != null
+                ? ` | Recorded cost: ${mod.cost.toFixed(2)} EUR`
+                : '';
 
             return `- ${mod.title} | Category: ${mod.category} | Status: ${mod.status}${brand}${cost}`;
         })
@@ -98,6 +126,8 @@ export const buildBuildPlanPrompt = (
     system: `
 ${AI_SAFETY_INSTRUCTIONS}
 
+${VEHICLE_CONTEXT_INSTRUCTIONS}
+
 You are a professional hot hatch tuning advisor.
 
 Create a realistic prioritized modification plan for the supplied car.
@@ -121,11 +151,9 @@ Finish with one safety warning if anything in the plan could be unsafe if done o
 
     user: `
 Car:
-- Brand: ${car.brand}
-- Model: ${car.model}
-- Year: ${car.year}
+${formatCarDetails(car)}
 
-Current modifications:
+Recorded modifications:
 ${formatModsList(modifications)}
 
 Available budget:
@@ -144,6 +172,8 @@ export const buildNextUpgradePrompt = (
 ): AIPrompt => ({
     system: `
 ${AI_SAFETY_INSTRUCTIONS}
+
+${VEHICLE_CONTEXT_INSTRUCTIONS}
 
 You are a professional hot hatch garage advisor.
 
@@ -187,11 +217,9 @@ Overall advisor summary:
 
     user: `
 Car:
-- Brand: ${car.brand}
-- Model: ${car.model}
-- Year: ${car.year}
+${formatCarDetails(car)}
 
-Current modifications:
+Recorded modifications:
 ${formatModsList(modifications)}
 
 Previous recommendations:
@@ -212,6 +240,8 @@ export const buildBuildReviewPrompt = (
 ): AIPrompt => ({
     system: `
 ${AI_SAFETY_INSTRUCTIONS}
+
+${VEHICLE_CONTEXT_INSTRUCTIONS}
 
 You are a professional hot hatch garage advisor.
 
@@ -259,11 +289,9 @@ Overall build review summary:
 
     user: `
 Car:
-- Brand: ${car.brand}
-- Model: ${car.model}
-- Year: ${car.year}
+${formatCarDetails(car)}
 
-Current modifications:
+Recorded modifications:
 ${formatModsList(modifications)}
 
 Build goal:
@@ -278,6 +306,8 @@ export const buildCostAnalysisPrompt = (
 ): AIPrompt => ({
     system: `
 ${AI_SAFETY_INSTRUCTIONS}
+
+${VEHICLE_CONTEXT_INSTRUCTIONS}
 
 You are a professional hot hatch garage advisor.
 
@@ -324,11 +354,9 @@ Cost analysis summary:
 
     user: `
 Car:
-- Brand: ${car.brand}
-- Model: ${car.model}
-- Year: ${car.year}
+${formatCarDetails(car)}
 
-Current modifications:
+Recorded modifications:
 ${formatModsList(modifications)}
 
 User goal:
