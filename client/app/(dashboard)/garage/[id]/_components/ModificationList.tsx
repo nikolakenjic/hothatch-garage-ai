@@ -3,6 +3,8 @@ import {CircleDollarSign, PackageOpen, Wrench} from 'lucide-react';
 import DeleteModificationButton from '@/app/(dashboard)/garage/_components/forms/DeleteModificationButton';
 import EditModificationButton from '@/app/(dashboard)/garage/_components/forms/EditModificationButton';
 import GlassPanel from '@/components/shared/GlassPanel';
+import {formatEuro} from '@/lib/currency';
+import type {ModificationSummary} from '@/lib/modification-summary';
 import {
     modificationCategoryLabels,
     modificationStatuses,
@@ -12,15 +14,8 @@ import type {Modification, ModificationStatus} from '@/types/modification';
 
 type ModificationListProps = {
     modifications: Modification[];
-    totalSpent: number;
+    summary: ModificationSummary;
 };
-
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
 
 const statusStyles: Record<ModificationStatus, string> = {
     planned: 'border-primary/25 bg-primary/10 text-primary',
@@ -31,17 +26,8 @@ const statusStyles: Record<ModificationStatus, string> = {
 
 export default function ModificationList({
     modifications,
-    totalSpent,
+    summary,
 }: ModificationListProps) {
-    const statusCounts: Record<ModificationStatus, number> = {
-        planned: 0,
-        ordered: 0,
-        installed: 0,
-        removed: 0,
-    };
-    for (const modification of modifications) {
-        statusCounts[modification.status] += 1;
-    }
 
     return (
         <GlassPanel className="overflow-hidden">
@@ -68,7 +54,7 @@ export default function ModificationList({
                                     {modificationStatusLabels[status]}
                                 </dt>
                                 <dd className="text-sm font-semibold text-foreground">
-                                    {statusCounts[status]}
+                                    {summary.countsByStatus[status]}
                                 </dd>
                             </div>
                         ))}
@@ -99,22 +85,40 @@ export default function ModificationList({
                         ))}
                     </div>
 
-                    <div className="flex flex-col gap-4 border-t border-border bg-muted/20 px-6 py-5 sm:flex-row sm:items-center sm:justify-between md:px-8">
-                        <div className="flex items-center gap-3">
-                            <div className="flex size-9 items-center justify-center rounded-lg border border-border bg-background/60">
-                                <CircleDollarSign className="size-4 text-muted-foreground" aria-hidden="true" />
+                    <div className="space-y-4 border-t border-border bg-muted/20 px-6 py-5 md:px-8">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60">
+                                    <CircleDollarSign className="size-4 text-muted-foreground" aria-hidden="true" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">
+                                        Recorded cost
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Costs entered for {summary.recordedCostCount} of {summary.totalModifications} modifications.
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <p className="text-sm font-medium text-foreground">
-                                    Recorded cost
-                                </p>
-                                <p className="text-xs text-muted-foreground">
-                                    Total recorded cost across all statuses
-                                </p>
-                            </div>
+                            <p className="text-2xl font-semibold tracking-tight text-foreground">
+                                {formatEuro(summary.totalRecordedCost)}
+                            </p>
                         </div>
-                        <p className="text-2xl font-semibold tracking-tight text-foreground">
-                            {currencyFormatter.format(totalSpent)}
+
+                        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            {modificationStatuses.map((status) => (
+                                <div key={status} className="min-w-0 rounded-lg border border-border bg-background/60 px-3 py-2">
+                                    <dt className="text-xs text-muted-foreground">
+                                        {modificationStatusLabels[status]}
+                                    </dt>
+                                    <dd className="mt-1 break-words text-sm font-semibold text-foreground">
+                                        {formatEuro(summary.costByStatus[status])}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <p className="text-xs text-muted-foreground">
+                            Includes recorded amounts across all statuses. Planned costs are not money already spent.
                         </p>
                     </div>
                 </>
@@ -143,8 +147,8 @@ function ModificationCard({modification}: ModificationCardProps) {
                     </span>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    {modification.cost !== undefined
-                        ? currencyFormatter.format(modification.cost)
+                    {modification.cost != null
+                        ? formatEuro(modification.cost)
                         : 'Cost not recorded'}
                 </p>
             </div>

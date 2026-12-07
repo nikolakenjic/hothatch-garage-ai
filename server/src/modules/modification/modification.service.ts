@@ -3,6 +3,7 @@ import {AppError} from '../../utils/AppError';
 import {Car} from '../car/car.model';
 import {findOwnedCarOrFail} from '../car/car.service';
 import {Modification} from './modification.model';
+import {getModificationStatsForCars} from './modification.stats';
 import {
     CreateModificationInput,
     UpdateModificationInput,
@@ -90,62 +91,16 @@ export const deleteModificationService = async (
 
 export const getModificationSummaryService = async (userId: string) => {
     const userCars = await Car.find({user: userId}).select('_id').lean();
-
-    const carIds = userCars.map((car) => car._id);
-
-    if (carIds.length === 0) {
-        return {
-            totalModifications: 0,
-            totalSpent: 0,
-            installedCount: 0,
-            plannedCount: 0,
-            orderedCount: 0,
-            removedCount: 0,
-        };
-    }
-
-    const [summary] = await Modification.aggregate([
-        {
-            $match: {
-                car: {$in: carIds},
-            },
-        },
-        {
-            $group: {
-                _id: null,
-                totalModifications: {$sum: 1},
-                totalSpent: {$sum: {$ifNull: ['$cost', 0]}},
-                installedCount: {
-                    $sum: {
-                        $cond: [{$eq: ['$status', 'installed']}, 1, 0],
-                    },
-                },
-                plannedCount: {
-                    $sum: {
-                        $cond: [{$eq: ['$status', 'planned']}, 1, 0],
-                    },
-                },
-                orderedCount: {
-                    $sum: {
-                        $cond: [{$eq: ['$status', 'ordered']}, 1, 0],
-                    },
-                },
-                removedCount: {
-                    $sum: {
-                        $cond: [{$eq: ['$status', 'removed']}, 1, 0],
-                    },
-                },
-            },
-        },
-    ]);
+    const summary = await getModificationStatsForCars(userCars.map((car) => car._id));
 
     return {
-        totalModifications: summary?.totalModifications ?? 0,
-        totalSpent: summary?.totalSpent ?? 0,
-        installedCount: summary?.installedCount ?? 0,
-        plannedCount: summary?.plannedCount ?? 0,
-        orderedCount: summary?.orderedCount ?? 0,
-        removedCount: summary?.removedCount ?? 0,
+        ...summary,
+        // Legacy fields preserve the response contract for deployed clients.
+        totalSpent: summary.totalRecordedCost,
+        installedCount: summary.countsByStatus.installed,
+        plannedCount: summary.countsByStatus.planned,
+        orderedCount: summary.countsByStatus.ordered,
+        removedCount: summary.countsByStatus.removed,
     };
 };
 

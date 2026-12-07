@@ -1,4 +1,5 @@
 import GlassPanel from '@/components/shared/GlassPanel';
+import {formatEuro} from '@/lib/currency';
 import {PublicProfileStats as PublicProfileStatsType} from '@/types/user';
 
 type Props = {
@@ -41,10 +42,13 @@ export default function PublicProfileStats({stats}: Props) {
                 </div>
 
                 <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Money invested</p>
+                    <p className="eyebrow">Recorded cost</p>
 
                     <p className="mt-3 text-3xl font-black">
-                        €{stats.totalMoneySpent.toLocaleString()}
+                        {formatEuro(stats.totalRecordedCost)}
+                    </p>
+                    <p className="body-text mt-2">
+                        Entered costs across all modification statuses.
                     </p>
                 </div>
             </div>
