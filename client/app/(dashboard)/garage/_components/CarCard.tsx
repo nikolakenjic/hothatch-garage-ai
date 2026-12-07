@@ -16,9 +16,10 @@ import DeleteCarButton from './forms/DeleteCarButton';
 
 type CarCardProps = {
     car: Car;
+    showDeleteAction?: boolean;
 };
 
-export default function CarCard({car}: CarCardProps) {
+export default function CarCard({car, showDeleteAction = true}: CarCardProps) {
     const carName = `${car.brand} ${car.model}`;
 
     return (
@@ -101,11 +102,13 @@ export default function CarCard({car}: CarCardProps) {
                 </div>
             </Link>
 
-            <div className="flex items-center justify-between border-t border-border-subtle bg-surface-muted/40 px-6 py-3">
+            {showDeleteAction ? (
+                <div className="flex items-center justify-between border-t border-border-subtle bg-surface-muted/40 px-6 py-3">
                 <span className="caption">Garage vehicle</span>
 
-                <DeleteCarButton carId={car._id} />
-            </div>
+                    <DeleteCarButton carId={car._id} />
+                </div>
+            ) : null}
         </GlassPanel>
     );
 }

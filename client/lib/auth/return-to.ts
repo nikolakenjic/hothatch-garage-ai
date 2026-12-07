@@ -13,7 +13,7 @@ export function getSafeSessionReturnTo(value: string | null | undefined): string
 
     try {
         const target = new URL(value, RETURN_TO_BASE);
-        const isProtectedPath = ['/garage', '/ai', '/settings'].some(
+        const isProtectedPath = ['/dashboard', '/garage', '/ai', '/settings'].some(
             (path) => target.pathname === path || target.pathname.startsWith(`${path}/`),
         );
 
