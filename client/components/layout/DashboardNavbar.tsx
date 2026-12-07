@@ -10,6 +10,7 @@ import {
     Check,
     ChevronDown,
     LogOut,
+    LayoutDashboard,
     Moon,
     Sun,
     UserRound,
@@ -27,6 +28,11 @@ import {useAuth} from '@/context/AuthContext';
 import {APP_NAME} from '@/lib/constants';
 
 const navigationItems = [
+    {
+        label: 'Home',
+        href: '/dashboard',
+        icon: LayoutDashboard,
+    },
     {
         label: 'Garage',
         href: '/garage',
@@ -51,9 +57,9 @@ export default function DashboardNavbar() {
 
     return (
         <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-            <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-8">
                 <Link
-                    href="/garage"
+                    href="/dashboard"
                     className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                     <div className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/50 transition-colors group-hover:bg-muted">
@@ -67,7 +73,7 @@ export default function DashboardNavbar() {
 
                 <nav
                     aria-label="Dashboard navigation"
-                    className="flex min-w-0 flex-1 items-center gap-1"
+                    className="flex min-w-0 flex-1 items-center gap-0 sm:gap-1"
                 >
                     {navigationItems.map((item) => {
                         const Icon = item.icon;
@@ -101,7 +107,7 @@ export default function DashboardNavbar() {
                     })}
                 </nav>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <ThemeMenu currentTheme={theme} setTheme={setTheme} />
 
                     <DropdownMenu>

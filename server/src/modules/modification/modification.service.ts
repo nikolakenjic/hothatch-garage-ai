@@ -146,7 +146,7 @@ export const getRecentModificationsService = async (
     return Modification.find({
         car: {$in: carIds},
     })
-        .sort({installedAt: -1, createdAt: -1})
+        .sort({updatedAt: -1, _id: -1})
         .limit(limit)
         .lean();
 };

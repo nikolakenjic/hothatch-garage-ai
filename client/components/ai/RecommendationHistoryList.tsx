@@ -2,21 +2,12 @@ import {Bot, CalendarDays, CarFront} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import RecommendationContent from '@/components/ai/RecommendationContent';
+import {recommendationLabels} from '@/lib/recommendation-options';
 import {RecommendationHistoryItem} from '@/types/ai';
 
 type RecommendationHistoryListProps = {
     recommendations: RecommendationHistoryItem[];
 };
-
-const recommendationLabels: Record<RecommendationHistoryItem['type'], string> =
-    {
-        'next-upgrade': 'Next upgrade',
-        'next-upgrade-advisor': 'Next upgrade advisor',
-        'build-review': 'Build review',
-        'cost-analysis': 'Cost analysis',
-        'car-recommendation': 'Car recommendation',
-        'build-plan': 'Build plan',
-    };
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
