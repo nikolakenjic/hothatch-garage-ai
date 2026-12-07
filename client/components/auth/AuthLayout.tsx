@@ -53,7 +53,7 @@ export default function AuthLayout({children, hero, card}: AuthLayoutProps) {
                             HH
                         </span>
 
-                        <span>{APP_NAME}</span>
+                        <span className="sr-only sm:not-sr-only">{APP_NAME}</span>
                     </Link>
 
                     <Button asChild variant="ghost" size="sm">

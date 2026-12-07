@@ -1,6 +1,6 @@
 import Link from 'next/link';
+import {cookies} from 'next/headers';
 import {
-    ArrowRight,
     BrainCircuit,
     CarFront,
     Check,
@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
-import {Button} from '@/components/ui/button';
+import LandingAuthActions from '@/components/auth/LandingAuthActions';
 import {APP_NAME} from '@/lib/constants';
 
 const productFeatures = [
@@ -39,7 +39,13 @@ const buildHighlights = [
     'Personalized build plans',
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+    const cookieStore = await cookies();
+    // This changes navigation only. Protected routes still verify the session.
+    const hasSession = Boolean(
+        cookieStore.get('accessToken')?.value || cookieStore.get('refreshToken')?.value,
+    );
+
     return (
         <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
             <div
@@ -62,30 +68,14 @@ export default function HomePage() {
                             HH
                         </span>
 
-                        <span>{APP_NAME}</span>
+                        <span className="sr-only sm:not-sr-only">{APP_NAME}</span>
                     </Link>
 
                     <nav
                         aria-label="Primary navigation"
                         className="flex items-center gap-2"
                     >
-                        <Button
-                            asChild
-                            variant="ghost"
-                            className="hidden sm:inline-flex"
-                        >
-                            <Link href="/login">Sign in</Link>
-                        </Button>
-
-                        <Button asChild>
-                            <Link href="/register">
-                                Create garage
-                                <ArrowRight
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            </Link>
-                        </Button>
+                        <LandingAuthActions hasSession={hasSession} placement="header" />
                     </nav>
                 </header>
 
@@ -110,19 +100,7 @@ export default function HomePage() {
                         </p>
 
                         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                            <Button asChild size="lg">
-                                <Link href="/register">
-                                    Start your garage
-                                    <ArrowRight
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                </Link>
-                            </Button>
-
-                            <Button asChild variant="outline" size="lg">
-                                <Link href="/login">Open existing garage</Link>
-                            </Button>
+                            <LandingAuthActions hasSession={hasSession} placement="hero" />
                         </div>
 
                         <div className="mt-9 grid gap-3 sm:grid-cols-3">

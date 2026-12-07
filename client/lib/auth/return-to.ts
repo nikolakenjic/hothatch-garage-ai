@@ -1,3 +1,5 @@
+import {DEFAULT_AUTHENTICATED_PATH} from './navigation';
+
 const RETURN_TO_BASE = 'https://hothatch.invalid';
 
 export function getSafeSessionReturnTo(value: string | null | undefined): string {
@@ -8,7 +10,7 @@ export function getSafeSessionReturnTo(value: string | null | undefined): string
         value.includes('\\') ||
         /[\u0000-\u001F\u007F]/.test(value)
     ) {
-        return '/garage';
+        return DEFAULT_AUTHENTICATED_PATH;
     }
 
     try {
@@ -18,11 +20,11 @@ export function getSafeSessionReturnTo(value: string | null | undefined): string
         );
 
         if (target.origin !== RETURN_TO_BASE || !isProtectedPath) {
-            return '/garage';
+            return DEFAULT_AUTHENTICATED_PATH;
         }
 
         return `${target.pathname}${target.search}${target.hash}`;
     } catch {
-        return '/garage';
+        return DEFAULT_AUTHENTICATED_PATH;
     }
 }

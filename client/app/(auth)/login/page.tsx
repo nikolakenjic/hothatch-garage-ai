@@ -75,7 +75,7 @@ export default function LoginPage() {
                 form={form}
                 onSubmit={onSubmit}
                 submitText="Login"
-                submitLoadingText="Opening garage..."
+                submitLoadingText="Opening dashboard..."
                 fields={loginFields}
                 secondaryAction={
                     <div className="space-y-5">

@@ -2,6 +2,7 @@ import {NextRequest, NextResponse} from 'next/server';
 import * as oidc from 'openid-client';
 
 import {getGoogleConfiguration} from '@/lib/auth/google';
+import {DEFAULT_AUTHENTICATED_PATH} from '@/lib/auth/navigation';
 import {
     decryptGoogleTransaction,
     GOOGLE_TRANSACTION_COOKIE,
@@ -83,7 +84,7 @@ export async function GET(request: NextRequest) {
             return fail();
         }
 
-        const response = NextResponse.redirect(new URL('/garage', request.url));
+        const response = NextResponse.redirect(new URL(DEFAULT_AUTHENTICATED_PATH, request.url));
 
         // Clear the temporary OAuth transaction cookie first.
         response.cookies.delete({
