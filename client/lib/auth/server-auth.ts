@@ -5,6 +5,7 @@ import {cookies, headers} from 'next/headers';
 import {redirect} from 'next/navigation';
 
 import {isUnauthorizedError} from '@/lib/errors';
+import {DEFAULT_AUTHENTICATED_PATH} from '@/lib/auth/navigation';
 import AuthService from '@/services/auth.service';
 
 const getServerSession = cache(async () => {
@@ -23,7 +24,7 @@ const getServerSession = cache(async () => {
     } catch (error) {
         if (isUnauthorizedError(error)) {
             const requestHeaders = await headers();
-            const currentPath = requestHeaders.get('x-current-path') ?? '/garage';
+            const currentPath = requestHeaders.get('x-current-path') ?? DEFAULT_AUTHENTICATED_PATH;
             redirect(
                 `/api/auth/refresh?returnTo=${encodeURIComponent(currentPath)}`,
             );

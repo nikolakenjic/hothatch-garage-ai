@@ -4,6 +4,7 @@ import {createContext, useContext, useEffect, useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {toast} from 'sonner';
 import {isUnauthorizedError} from '@/lib/errors';
+import {DEFAULT_AUTHENTICATED_PATH} from '@/lib/auth/navigation';
 
 import {AuthUser} from '@/types/auth';
 import {LoginInput, RegisterInput} from '@/lib/validations/auth';
@@ -88,7 +89,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         setIsLoading(false);
 
         toast.success('Welcome back!');
-        router.replace('/garage');
+        router.replace(DEFAULT_AUTHENTICATED_PATH);
     };
 
     const updateUser = (updatedUser: AuthUser) => {
