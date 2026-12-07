@@ -44,7 +44,8 @@ export type ChangePasswordInput = {
 export type UserStats = {
     totalCars: number;
     totalModifications: number;
-    totalMoneySpent: number;
+    totalRecordedCost: number;
+    recordedCostCount?: number;
 };
 
 export type PublicProfile = {
@@ -71,11 +72,7 @@ export type PublicCar = {
     createdAt: string;
 };
 
-export type PublicProfileStats = {
-    totalCars: number;
-    totalModifications: number;
-    totalMoneySpent: number;
-};
+export type PublicProfileStats = UserStats;
 
 export type PublicProfileResponse = {
     message: string;

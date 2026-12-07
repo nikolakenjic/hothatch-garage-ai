@@ -4,6 +4,7 @@ import {User} from '../auth/user.model';
 import bcrypt from 'bcryptjs';
 import {Car} from '../car/car.model';
 import {Modification} from '../modification/modification.model';
+import {getModificationStatsForCars} from '../modification/modification.stats';
 import {AIRecommendation} from '../ai/ai.model';
 import {Session} from '../auth/session.model';
 import {BCRYPT_SALT_ROUNDS} from '../../constants/auth.constants';
@@ -165,25 +166,15 @@ export const getUserStatsService = async (userId: string) => {
 
     const carIds = cars.map((car) => car._id);
 
-    const [modificationStats] = await Modification.aggregate([
-        {
-            $match: {
-                car: {$in: carIds},
-            },
-        },
-        {
-            $group: {
-                _id: null,
-                totalModifications: {$sum: 1},
-                totalMoneySpent: {$sum: {$ifNull: ['$cost', 0]}},
-            },
-        },
-    ]);
+    const modificationStats = await getModificationStatsForCars(carIds);
 
     return {
         totalCars: cars.length,
-        totalModifications: modificationStats?.totalModifications ?? 0,
-        totalMoneySpent: modificationStats?.totalMoneySpent ?? 0,
+        totalModifications: modificationStats.totalModifications,
+        totalRecordedCost: modificationStats.totalRecordedCost,
+        recordedCostCount: modificationStats.recordedCostCount,
+        // Legacy alias: this total includes all statuses and is not proof of payment.
+        totalMoneySpent: modificationStats.totalRecordedCost,
     };
 };
 
@@ -226,27 +217,17 @@ export const getPublicProfileService = async (username: string) => {
 
     const carIds = cars.map((car) => car._id);
 
-    const [modificationStats] = await Modification.aggregate([
-        {
-            $match: {
-                car: {$in: carIds},
-            },
-        },
-        {
-            $group: {
-                _id: null,
-                totalModifications: {$sum: 1},
-                totalMoneySpent: {$sum: {$ifNull: ['$cost', 0]}},
-            },
-        },
-    ]);
+    const modificationStats = await getModificationStatsForCars(carIds);
 
     return {
         profile,
         stats: {
             totalCars: cars.length,
-            totalModifications: modificationStats?.totalModifications ?? 0,
-            totalMoneySpent: modificationStats?.totalMoneySpent ?? 0,
+            totalModifications: modificationStats.totalModifications,
+            totalRecordedCost: modificationStats.totalRecordedCost,
+            recordedCostCount: modificationStats.recordedCostCount,
+            // Legacy alias retained for deployed public-profile clients.
+            totalMoneySpent: modificationStats.totalRecordedCost,
         },
         cars: cars.map((car) => ({
             id: car._id.toString(),

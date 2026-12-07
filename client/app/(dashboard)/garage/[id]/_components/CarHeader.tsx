@@ -14,27 +14,21 @@ import {
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
+import {formatEuro} from '@/lib/currency';
 import {Car} from '@/types/car';
 import {Modification} from '@/types/modification';
 
 type CarHeaderProps = {
     car: Car;
     modifications: Modification[];
-    totalSpent: number;
+    totalRecordedCost: number;
     id: string;
 };
-
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
 
 export default function CarHeader({
     car,
     modifications,
-    totalSpent,
+    totalRecordedCost,
     id,
 }: CarHeaderProps) {
     const vehicleName = car.nickname
@@ -127,7 +121,7 @@ export default function CarHeader({
 
                         <StatCard
                             label="Recorded cost"
-                            value={currencyFormatter.format(totalSpent)}
+                            value={formatEuro(totalRecordedCost)}
                         />
 
                         <StatCard

@@ -13,10 +13,29 @@ export type UserResponse = {
     user: User;
 };
 
+type StatsResponseData = Omit<UserStats, 'totalRecordedCost'> & {
+    totalRecordedCost?: number;
+    totalMoneySpent?: number;
+};
+
 export type UserStatsResponse = {
     status: string;
-    data: UserStats;
+    data: StatsResponseData;
 };
+
+type PublicProfileApiResponse = Omit<PublicProfileResponse, 'stats'> & {
+    stats: StatsResponseData | null;
+};
+
+function normalizeStats(stats: StatsResponseData): UserStats {
+    return {
+        totalCars: stats.totalCars,
+        totalModifications: stats.totalModifications,
+        // Older APIs use this legacy name for the same all-status recorded total.
+        totalRecordedCost: stats.totalRecordedCost ?? stats.totalMoneySpent ?? 0,
+        recordedCostCount: stats.recordedCostCount,
+    };
+}
 
 export default class UserService {
     static readonly ENDPOINT = '/users';
@@ -24,9 +43,14 @@ export default class UserService {
     static async getPublicProfile(
         username: string,
     ): Promise<PublicProfileResponse> {
-        return BaseService.get<PublicProfileResponse>(
+        const response = await BaseService.get<PublicProfileApiResponse>(
             `${this.ENDPOINT}/${encodeURIComponent(username)}`,
         );
+
+        return {
+            ...response,
+            stats: response.stats ? normalizeStats(response.stats) : null,
+        };
     }
 
     static async updateProfile(data: UpdateProfileInput): Promise<User> {
@@ -60,6 +84,6 @@ export default class UserService {
             `${this.ENDPOINT}/me/stats`,
         );
 
-        return response.data;
+        return normalizeStats(response.data);
     }
 }

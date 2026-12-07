@@ -9,6 +9,7 @@ import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
 import {getServerCar} from '@/lib/cars/server-car';
 import {isNotFoundError} from '@/lib/errors';
+import {summarizeModifications} from '@/lib/modification-summary';
 import ModificationService from '@/services/modification.service';
 import {getServerCookieHeader} from '@/lib/auth/server-auth';
 
@@ -39,10 +40,7 @@ export default async function CarDetailPage({params}: Props) {
             throw error;
         });
 
-    const totalSpent = modifications.reduce(
-        (sum, modification) => sum + (modification.cost ?? 0),
-        0,
-    );
+    const summary = summarizeModifications(modifications);
 
     return (
         <main className="page-shell">
@@ -62,7 +60,7 @@ export default async function CarDetailPage({params}: Props) {
                 <CarHeader
                     car={car}
                     modifications={modifications}
-                    totalSpent={totalSpent}
+                    totalRecordedCost={summary.totalRecordedCost}
                     id={id}
                 />
 
@@ -70,7 +68,7 @@ export default async function CarDetailPage({params}: Props) {
                     <div className="space-y-8">
                         <ModificationList
                             modifications={modifications}
-                            totalSpent={totalSpent}
+                            summary={summary}
                         />
 
                         <GlassPanel className="p-6 md:p-8">
