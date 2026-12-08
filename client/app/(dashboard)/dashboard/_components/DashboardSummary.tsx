@@ -12,23 +12,46 @@ type DashboardSummaryProps = {
 
 export default function DashboardSummary({carsCount, summary}: DashboardSummaryProps) {
     const stats = [
-        {label: 'Vehicles', value: carsCount, description: 'In your personal garage', icon: CarFront},
-        {label: 'Modifications', value: summary.totalModifications, description: 'Across all build statuses', icon: Wrench},
-        {label: 'Recorded cost', value: formatEuro(summary.totalRecordedCost), description: `${summary.recordedCostCount} ${summary.recordedCostCount === 1 ? 'modification' : 'modifications'} with a recorded cost`, icon: CircleDollarSign},
+        {
+            id: 'vehicles',
+            label: 'Vehicles',
+            value: carsCount,
+            description: 'In your personal garage',
+            icon: CarFront,
+        },
+        {
+            id: 'modifications',
+            label: 'Modifications',
+            value: summary.totalModifications,
+            description: 'Across all build statuses',
+            icon: Wrench,
+        },
+        {
+            id: 'recorded-cost',
+            label: 'Recorded cost',
+            value: formatEuro(summary.totalRecordedCost),
+            description: `${summary.recordedCostCount} ${summary.recordedCostCount === 1 ? 'modification' : 'modifications'} with a recorded cost`,
+            icon: CircleDollarSign,
+        },
     ];
 
     return (
         <section aria-labelledby="garage-summary-title" className="space-y-5">
             <h2 id="garage-summary-title" className="sr-only">Garage summary</h2>
-            <dl className="grid gap-4 sm:grid-cols-3">
-                {stats.map(({label, value, description, icon: Icon}) => (
-                    <GlassPanel key={label} variant="solid" padding="lg">
-                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Icon className="size-4 shrink-0" aria-hidden="true" />
-                            {label}
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                {stats.map(({id, label, value, description, icon: Icon}) => (
+                    <GlassPanel
+                        key={id}
+                        variant="solid"
+                        padding="none"
+                        className={`min-w-0 p-4 sm:p-6 ${id === 'recorded-cost' ? 'col-span-2 sm:col-span-1' : ''}`}
+                    >
+                        <dt className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:gap-2 sm:text-sm">
+                            <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
                         </dt>
                         <dd className="mt-3">
-                            <span className="block break-words font-heading text-3xl font-bold tracking-tight text-foreground">
+                            <span className="block font-heading text-2xl font-bold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-3xl">
                                 {value}
                             </span>
                             <span className="mt-2 block text-xs text-muted-foreground">{description}</span>
@@ -37,7 +60,7 @@ export default function DashboardSummary({carsCount, summary}: DashboardSummaryP
                 ))}
             </dl>
 
-            <GlassPanel variant="solid">
+            <GlassPanel variant="solid" padding="none" className="p-4 sm:p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <h3 className="card-title">Build progress</h3>
                     <p className="text-xs text-muted-foreground">Recorded costs grouped by status, not payments.</p>

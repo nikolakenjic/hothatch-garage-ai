@@ -30,7 +30,7 @@ export default function ModificationList({
 }: ModificationListProps) {
 
     return (
-        <GlassPanel className="overflow-hidden">
+        <GlassPanel padding="none" className="overflow-hidden">
             <div className="border-b border-border p-6 md:p-8">
                 <div className="flex items-start gap-3">
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">

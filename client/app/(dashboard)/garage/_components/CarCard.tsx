@@ -30,19 +30,19 @@ export default function CarCard({car, showDeleteAction = true}: CarCardProps) {
         >
             <Link
                 href={`/garage/${car._id}`}
-                className="flex flex-1 flex-col p-6 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20"
+                className="flex min-w-0 flex-1 flex-col p-4 sm:p-6 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20"
                 aria-label={`View ${carName}`}
             >
                 <div className="flex items-start justify-between gap-4">
-                    <div>
+                    <div className="min-w-0">
                         <p className="eyebrow">Vehicle</p>
 
-                        <h2 className="card-title mt-3 transition-colors group-hover:text-primary">
+                        <h2 className="card-title mt-3 [overflow-wrap:anywhere] transition-colors group-hover:text-primary">
                             {carName}
                         </h2>
 
                         {car.nickname ? (
-                            <p className="mt-1 text-sm text-muted-foreground">
+                            <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
                                 {car.nickname}
                             </p>
                         ) : null}
@@ -104,7 +104,7 @@ export default function CarCard({car, showDeleteAction = true}: CarCardProps) {
 
             {showDeleteAction ? (
                 <div className="flex items-center justify-between border-t border-border-subtle bg-surface-muted/40 px-6 py-3">
-                <span className="caption">Garage vehicle</span>
+                    <span className="caption">Garage vehicle</span>
 
                     <DeleteCarButton carId={car._id} />
                 </div>
@@ -121,8 +121,8 @@ type VehicleDetailProps = {
 
 function VehicleDetail({icon, label, value}: VehicleDetailProps) {
     return (
-        <div className="rounded-xl bg-surface-muted p-3">
-            <dt className="flex items-center gap-2 text-muted-foreground">
+        <div className="min-w-0 rounded-xl bg-surface-muted p-3">
+            <dt className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
                 {icon}
                 <span className="caption">{label}</span>
             </dt>
