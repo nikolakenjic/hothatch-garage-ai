@@ -41,8 +41,11 @@ export default function CarHeader({
 
     const specifications = [
         {
-            label: 'Power',
-            value: car.horsepower ? `${car.horsepower} hp` : 'Not added',
+            label: 'Power / torque',
+            value: [
+                car.horsepower != null ? `${car.horsepower} hp` : 'Not added',
+                car.torque != null ? `${car.torque} Nm` : 'Not added',
+            ].join(' · '),
             icon: Gauge,
         },
         {
