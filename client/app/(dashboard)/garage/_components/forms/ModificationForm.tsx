@@ -34,6 +34,7 @@ type ModificationFormProps = {
     modification?: Modification;
     onSubmit: (data: ModificationFormValues) => Promise<void>;
     onSuccess?: () => void;
+    onSavingChange?: (isSaving: boolean) => void;
     submitLabel: string;
     pendingLabel: string;
 };
@@ -42,6 +43,7 @@ export default function ModificationForm({
     modification,
     onSubmit,
     onSuccess,
+    onSavingChange,
     submitLabel,
     pendingLabel,
 }: ModificationFormProps) {
@@ -64,12 +66,15 @@ export default function ModificationForm({
     });
 
     const save = async (data: ModificationFormValues) => {
+        onSavingChange?.(true);
         try {
             await onSubmit(data);
             reset(getModificationFormDefaults(modification ? data : undefined));
             onSuccess?.();
         } catch (error) {
             toast.error(getErrorMessage(error));
+        } finally {
+            onSavingChange?.(false);
         }
     };
 

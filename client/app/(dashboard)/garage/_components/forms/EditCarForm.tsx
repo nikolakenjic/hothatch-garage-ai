@@ -12,9 +12,10 @@ import CarForm from './CarForm';
 type EditCarFormProps = {
     car: Car;
     onSuccess?: () => void;
+    onSavingChange?: (isSaving: boolean) => void;
 };
 
-export default function EditCarForm({car, onSuccess}: EditCarFormProps) {
+export default function EditCarForm({car, onSuccess, onSavingChange}: EditCarFormProps) {
     const router = useRouter();
 
     const onSubmit = async (data: CarFormValues) => {
@@ -39,6 +40,7 @@ export default function EditCarForm({car, onSuccess}: EditCarFormProps) {
             car={car}
             onSubmit={onSubmit}
             onSuccess={onSuccess}
+            onSavingChange={onSavingChange}
             submitLabel="Save changes"
             pendingLabel="Saving changes..."
         />

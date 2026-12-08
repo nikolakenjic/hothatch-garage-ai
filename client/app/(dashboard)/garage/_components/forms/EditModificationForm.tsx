@@ -23,17 +23,12 @@ export default function EditModificationForm({
     const router = useRouter();
 
     const onSubmit = async (data: ModificationFormValues) => {
-        onSavingChange?.(true);
-        try {
-            await ModificationService.updateModification(mod._id, {
-                ...data,
-                cost: data.cost ?? null,
-            });
-            toast.success('Modification updated successfully');
-            router.refresh();
-        } finally {
-            onSavingChange?.(false);
-        }
+        await ModificationService.updateModification(mod._id, {
+            ...data,
+            cost: data.cost ?? null,
+        });
+        toast.success('Modification updated successfully');
+        router.refresh();
     };
 
     return (
@@ -41,6 +36,7 @@ export default function EditModificationForm({
             modification={mod}
             onSubmit={onSubmit}
             onSuccess={onSuccess}
+            onSavingChange={onSavingChange}
             submitLabel="Save changes"
             pendingLabel="Saving changes..."
         />

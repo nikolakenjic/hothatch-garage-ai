@@ -10,9 +10,11 @@ import ModificationForm from './ModificationForm';
 
 type AddModificationFormProps = {
     carId: string;
+    onSuccess?: () => void;
+    onSavingChange?: (isSaving: boolean) => void;
 };
 
-export default function AddModificationForm({carId}: AddModificationFormProps) {
+export default function AddModificationForm({carId, onSuccess, onSavingChange}: AddModificationFormProps) {
     const router = useRouter();
 
     const onSubmit = async (data: ModificationFormValues) => {
@@ -24,6 +26,8 @@ export default function AddModificationForm({carId}: AddModificationFormProps) {
     return (
         <ModificationForm
             onSubmit={onSubmit}
+            onSuccess={onSuccess}
+            onSavingChange={onSavingChange}
             submitLabel="Add modification"
             pendingLabel="Adding modification..."
         />

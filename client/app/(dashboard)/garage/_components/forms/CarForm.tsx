@@ -66,6 +66,7 @@ type CarFormProps = {
     car?: Car;
     onSubmit: (data: CarFormValues) => Promise<void>;
     onSuccess?: () => void;
+    onSavingChange?: (isSaving: boolean) => void;
     submitLabel: string;
     pendingLabel: string;
 };
@@ -74,6 +75,7 @@ export default function CarForm({
     car,
     onSubmit,
     onSuccess,
+    onSavingChange,
     submitLabel,
     pendingLabel,
 }: CarFormProps) {
@@ -96,12 +98,15 @@ export default function CarForm({
     });
 
     const save = async (data: CarFormValues) => {
+        onSavingChange?.(true);
         try {
             await onSubmit(data);
             reset(getCarFormDefaults(car ? data : undefined));
             onSuccess?.();
         } catch (error) {
             toast.error(getErrorMessage(error));
+        } finally {
+            onSavingChange?.(false);
         }
     };
 

@@ -10,9 +10,10 @@ import CarForm from './forms/CarForm';
 
 type AddCarFormProps = {
     onSuccess?: () => void;
+    onSavingChange?: (isSaving: boolean) => void;
 };
 
-export default function AddCarForm({onSuccess}: AddCarFormProps) {
+export default function AddCarForm({onSuccess, onSavingChange}: AddCarFormProps) {
     const router = useRouter();
 
     const onSubmit = async (data: CarFormValues) => {
@@ -25,6 +26,7 @@ export default function AddCarForm({onSuccess}: AddCarFormProps) {
         <CarForm
             onSubmit={onSubmit}
             onSuccess={onSuccess}
+            onSavingChange={onSavingChange}
             submitLabel="Add vehicle"
             pendingLabel="Adding vehicle..."
         />
