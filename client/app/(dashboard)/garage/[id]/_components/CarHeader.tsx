@@ -93,10 +93,10 @@ export default function CarHeader({
     ];
 
     return (
-        <GlassPanel className="overflow-hidden">
+        <GlassPanel padding="none" className="overflow-hidden">
             <div className="border-b border-border p-6 md:p-8">
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="max-w-2xl">
+                    <div className="min-w-0 max-w-2xl">
                         <div className="mb-4 flex items-center gap-2">
                             <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
                                 Vehicle profile
@@ -107,11 +107,11 @@ export default function CarHeader({
                             </span>
                         </div>
 
-                        <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+                        <h1 className="text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] md:text-5xl">
                             {vehicleName}
                         </h1>
 
-                        <p className="mt-3 text-base text-muted-foreground">
+                        <p className="mt-3 text-base text-muted-foreground [overflow-wrap:anywhere]">
                             {vehicleSubtitle}
                         </p>
                     </div>
@@ -160,7 +160,7 @@ export default function CarHeader({
                                             {specification.label}
                                         </p>
 
-                                        <p className="truncate text-sm font-medium text-foreground">
+                                        <p className="break-words text-sm font-medium text-foreground [overflow-wrap:anywhere]">
                                             {specification.value}
                                         </p>
                                     </div>
@@ -236,11 +236,11 @@ type StatCardProps = {
 function StatCard({label, value, className}: StatCardProps) {
     return (
         <div
-            className={`min-w-28 rounded-xl border border-border bg-background/60 px-4 py-3 ${
+            className={`min-w-0 rounded-xl border border-border bg-background/60 px-4 py-3 ${
                 className ?? ''
             }`}
         >
-            <p className="truncate text-lg font-semibold tracking-tight text-foreground">
+            <p className="break-words text-base font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-lg">
                 {value}
             </p>
 

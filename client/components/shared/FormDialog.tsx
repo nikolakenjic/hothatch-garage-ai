@@ -49,11 +49,11 @@ export default function FormDialog({
                         if (isSaving) event.preventDefault();
                     }}
                     className={cn(
-                        'fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-5 shadow-xl sm:p-6',
+                        'fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl',
                         wide ? 'max-w-2xl' : 'max-w-lg',
                     )}
                 >
-                    <div className="mb-6 pr-12">
+                    <div className="shrink-0 border-b border-border px-5 py-4 pr-14 sm:px-6 sm:pr-14">
                         <Dialog.Title className="text-xl font-semibold text-foreground">
                             {title}
                         </Dialog.Title>
@@ -62,16 +62,20 @@ export default function FormDialog({
                         </Dialog.Description>
                     </div>
 
-                    {children({
-                        onSuccess: () => setOpen(false),
-                        onSavingChange: setIsSaving,
-                    })}
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+                        {children({
+                            onSuccess: () => setOpen(false),
+                            onSavingChange: setIsSaving,
+                        })}
+                    </div>
 
-                    <Dialog.Close asChild>
-                        <Button type="button" variant="outline" disabled={isSaving} className="mt-3 h-11 w-full">
-                            Cancel
-                        </Button>
-                    </Dialog.Close>
+                    <div className="shrink-0 border-t border-border bg-background px-5 py-4 sm:px-6">
+                        <Dialog.Close asChild>
+                            <Button type="button" variant="outline" disabled={isSaving} className="h-11 w-full">
+                                Cancel
+                            </Button>
+                        </Dialog.Close>
+                    </div>
                     <Dialog.Close asChild>
                         <Button
                             type="button"

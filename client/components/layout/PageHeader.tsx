@@ -24,14 +24,14 @@ export default function PageHeader({
             )}
             {...props}
         >
-            <div className="max-w-3xl space-y-3">
+            <div className="min-w-0 max-w-3xl space-y-3">
                 {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
 
                 <div className="space-y-2">
-                    <h1 className="page-title">{title}</h1>
+                    <h1 className="page-title [overflow-wrap:anywhere]">{title}</h1>
 
                     {description ? (
-                        <p className="body-large max-w-2xl">{description}</p>
+                        <p className="body-large max-w-2xl [overflow-wrap:anywhere]">{description}</p>
                     ) : null}
                 </div>
             </div>

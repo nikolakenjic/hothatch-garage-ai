@@ -46,6 +46,7 @@ export default function DeleteModificationButton({
             type="button"
             variant="destructive"
             size="sm"
+            className="h-11 sm:h-9"
             disabled={isDeleting}
             onClick={handleDelete}
         >

@@ -47,7 +47,7 @@ export default function DeleteCarButton({carId}: DeleteCarButtonProps) {
             size="sm"
             disabled={isDeleting}
             onClick={handleDelete}
-            className="gap-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            className="h-11 gap-2 text-muted-foreground sm:h-9 hover:bg-destructive/10 hover:text-destructive"
         >
             <Trash2 className="size-4" aria-hidden="true" />
             {isDeleting ? 'Deleting...' : 'Delete'}

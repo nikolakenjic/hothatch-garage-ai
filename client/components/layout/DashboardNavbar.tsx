@@ -66,7 +66,7 @@ export default function DashboardNavbar() {
                         <Car className="size-4.5 text-foreground" aria-hidden="true" />
                     </div>
 
-                    <span className="sr-only font-heading text-base font-bold tracking-tight text-foreground sm:not-sr-only">
+                    <span className="sr-only font-heading text-base font-bold tracking-tight text-foreground lg:not-sr-only">
                         {APP_NAME}
                     </span>
                 </Link>

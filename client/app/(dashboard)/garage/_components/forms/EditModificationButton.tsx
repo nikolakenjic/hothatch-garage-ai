@@ -16,7 +16,7 @@ export default function EditModificationButton({mod}: EditModificationButtonProp
             title="Edit modification"
             description={`Update the details and current status of ${mod.title}.`}
             trigger={
-                <Button type="button" variant="outline" size="sm" aria-label={`Edit ${mod.title}`}>
+                <Button type="button" variant="outline" size="sm" className="h-11 sm:h-9" aria-label={`Edit ${mod.title}`}>
                     Edit
                 </Button>
             }
