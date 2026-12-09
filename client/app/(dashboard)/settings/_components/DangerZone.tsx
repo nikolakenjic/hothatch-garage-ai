@@ -83,7 +83,7 @@ export default function DangerZone() {
                     variant="destructive"
                     disabled={isDeleting}
                     onClick={handleDeleteAccount}
-                    className="shrink-0"
+                    className="h-auto min-h-11 w-full shrink-0 whitespace-normal py-3 sm:w-auto"
                 >
                     {isDeleting ? (
                         <>

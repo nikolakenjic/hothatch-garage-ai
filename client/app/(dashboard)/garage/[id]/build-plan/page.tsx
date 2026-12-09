@@ -1,109 +1,30 @@
-import Link from 'next/link';
 import {getServerCar} from '@/lib/cars/server-car';
-import {
-    ArrowLeft,
-    BrainCircuit,
-    CircleDollarSign,
-    ListChecks,
-    Target,
-} from 'lucide-react';
-
 import {PageContainer} from '@/components/layout';
+import AIPageHeader from '@/components/ai/AIPageHeader';
 import GlassPanel from '@/components/shared/GlassPanel';
-import {Button} from '@/components/ui/button';
 
 import BuildPlanForm from './_components/BuildPlanForm';
 
-type BuildPlanPageProps = {
+type VehicleAIPageProps = {
     params: Promise<{id: string}>;
 };
 
-export default async function BuildPlanPage({params}: BuildPlanPageProps) {
+export default async function BuildPlanPage({params}: VehicleAIPageProps) {
     const {id} = await params;
-
     const car = await getServerCar(id);
-
     const vehicleName = `${car.brand} ${car.model}`;
 
     return (
         <main className="page-shell">
             <PageContainer className="space-y-8 py-8 md:py-10">
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-3 w-fit text-muted-foreground hover:text-foreground"
-                >
-                    <Link href={`/garage/${id}`}>
-                        <ArrowLeft className="size-4" aria-hidden="true" />
-                        Back to {vehicleName}
-                    </Link>
-                </Button>
-
-                <GlassPanel variant="elevated" className="overflow-hidden">
-                    <div className="grid gap-8 p-6 md:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)] lg:items-end">
-                        <div className="max-w-3xl">
-                            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                                <ListChecks
-                                    className="size-6"
-                                    aria-hidden="true"
-                                />
-                            </div>
-
-                            <p className="eyebrow mt-6">
-                                Vehicle AI · Build planner
-                            </p>
-
-                            <h1 className="page-title mt-3">
-                                Create a focused upgrade roadmap
-                            </h1>
-
-                            <p className="body-large mt-4 max-w-2xl">
-                                Generate a prioritized build plan for your{' '}
-                                {vehicleName}, based on your budget, goals,
-                                current specifications, and modification
-                                history.
-                            </p>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-3">
-                            <PlannerStat
-                                icon={
-                                    <CircleDollarSign
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Budget"
-                                value="Defined by you"
-                            />
-
-                            <PlannerStat
-                                icon={
-                                    <Target
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Goal"
-                                value="Personalized"
-                            />
-
-                            <PlannerStat
-                                icon={
-                                    <BrainCircuit
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Context"
-                                value="Vehicle-aware"
-                            />
-                        </div>
-                    </div>
-                </GlassPanel>
-
-                <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                <AIPageHeader
+                    backHref={`/garage/${id}`}
+                    backLabel={`Back to ${vehicleName}`}
+                    eyebrow="Vehicle AI"
+                    title="Build planner"
+                    description={`Create a prioritized upgrade plan for your ${vehicleName}, using your budget, goal, and recorded build.`}
+                />
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
                     <GlassPanel variant="solid" padding="lg">
                         <BuildPlanForm carId={id} />
                     </GlassPanel>
@@ -141,27 +62,6 @@ export default async function BuildPlanPage({params}: BuildPlanPageProps) {
                 </div>
             </PageContainer>
         </main>
-    );
-}
-
-type PlannerStatProps = {
-    icon: React.ReactNode;
-    label: string;
-    value: string;
-};
-
-function PlannerStat({icon, label, value}: PlannerStatProps) {
-    return (
-        <div className="rounded-xl border border-border-subtle bg-surface px-3 py-4">
-            <div className="flex items-center gap-2 text-muted-foreground">
-                {icon}
-                <span className="caption">{label}</span>
-            </div>
-
-            <p className="mt-2 text-sm font-semibold text-foreground">
-                {value}
-            </p>
-        </div>
     );
 }
 

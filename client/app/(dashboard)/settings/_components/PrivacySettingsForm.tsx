@@ -115,7 +115,7 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
 
                 <PrivacyOption
                     title="Public garage"
-                    description="Allow visitors to see your vehicles, modification count, and total modification spending on your public profile."
+                    description="Allow visitors to see your vehicles, modification count, and recorded modification costs on your public profile."
                     enabled={publicGarage}
                     disabled={isSubmitting || !publicProfile}
                     onToggle={() =>
@@ -134,7 +134,7 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                     <Button
                         type="submit"
                         disabled={isSubmitting || !isDirty}
-                        className="h-11 font-semibold"
+                        className="h-11 w-full font-semibold sm:w-auto"
                     >
                         <Save className="size-4" aria-hidden="true" />
 
@@ -188,14 +188,14 @@ function PrivacyOption({
     onToggle,
 }: PrivacyOptionProps) {
     return (
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
-            <div className="flex gap-3">
+        <div className="flex flex-col items-stretch gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <div className="flex min-w-0 flex-1 gap-3">
                 <Eye
                     className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                     aria-hidden="true"
                 />
 
-                <div>
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                     <p className="text-sm font-medium text-foreground">
                         {title}
                     </p>
@@ -209,7 +209,7 @@ function PrivacyOption({
             <Button
                 type="button"
                 size="sm"
-                className="h-11 min-w-20"
+                className="h-11 w-full min-w-20 sm:w-auto"
                 aria-label={title}
                 variant={enabled ? 'default' : 'outline'}
                 disabled={disabled}

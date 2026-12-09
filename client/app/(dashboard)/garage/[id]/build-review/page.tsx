@@ -1,104 +1,30 @@
-import {ReactNode} from 'react';
-import Link from 'next/link';
 import {getServerCar} from '@/lib/cars/server-car';
-import {ArrowLeft, SearchCheck, ShieldCheck, Target} from 'lucide-react';
-
 import {PageContainer} from '@/components/layout';
+import AIPageHeader from '@/components/ai/AIPageHeader';
 import GlassPanel from '@/components/shared/GlassPanel';
-import {Button} from '@/components/ui/button';
 
 import BuildReviewForm from './_components/BuildReviewForm';
 
-type BuildReviewPageProps = {
+type VehicleAIPageProps = {
     params: Promise<{id: string}>;
 };
 
-export default async function BuildReviewPage({params}: BuildReviewPageProps) {
+export default async function BuildReviewPage({params}: VehicleAIPageProps) {
     const {id} = await params;
-
     const car = await getServerCar(id);
-
     const vehicleName = `${car.brand} ${car.model}`;
 
     return (
         <main className="page-shell">
             <PageContainer className="space-y-8 py-8 md:py-10">
-                <Button
-                    asChild
-                    variant="ghost"
-                    size="sm"
-                    className="-ml-3 w-fit text-muted-foreground hover:text-foreground"
-                >
-                    <Link href={`/garage/${id}`}>
-                        <ArrowLeft className="size-4" aria-hidden="true" />
-                        Back to {vehicleName}
-                    </Link>
-                </Button>
-
-                <GlassPanel variant="elevated" className="overflow-hidden">
-                    <div className="grid gap-8 p-6 md:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)] lg:items-end">
-                        <div className="max-w-3xl">
-                            <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                                <SearchCheck
-                                    className="size-6"
-                                    aria-hidden="true"
-                                />
-                            </div>
-
-                            <p className="eyebrow mt-6">
-                                Vehicle AI · Build review
-                            </p>
-
-                            <h1 className="page-title mt-3">
-                                Review the balance of your current build
-                            </h1>
-
-                            <p className="body-large mt-4 max-w-2xl">
-                                Analyze the strengths, weaknesses, missing
-                                upgrades, and safety of your {vehicleName} based
-                                on its current specifications and modification
-                                history.
-                            </p>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-3">
-                            <ReviewStat
-                                icon={
-                                    <SearchCheck
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Review"
-                                value="Complete"
-                            />
-
-                            <ReviewStat
-                                icon={
-                                    <Target
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Goal"
-                                value="Considered"
-                            />
-
-                            <ReviewStat
-                                icon={
-                                    <ShieldCheck
-                                        className="size-4"
-                                        aria-hidden="true"
-                                    />
-                                }
-                                label="Safety"
-                                value="Included"
-                            />
-                        </div>
-                    </div>
-                </GlassPanel>
-
-                <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                <AIPageHeader
+                    backHref={`/garage/${id}`}
+                    backLabel={`Back to ${vehicleName}`}
+                    eyebrow="Vehicle AI"
+                    title="Build review"
+                    description={`Review the balance, reliability, and current setup of your ${vehicleName}.`}
+                />
+                <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
                     <GlassPanel variant="solid" padding="lg">
                         <BuildReviewForm carId={id} />
                     </GlassPanel>
@@ -135,27 +61,6 @@ export default async function BuildReviewPage({params}: BuildReviewPageProps) {
                 </div>
             </PageContainer>
         </main>
-    );
-}
-
-type ReviewStatProps = {
-    icon: ReactNode;
-    label: string;
-    value: string;
-};
-
-function ReviewStat({icon, label, value}: ReviewStatProps) {
-    return (
-        <div className="rounded-xl border border-border-subtle bg-surface px-3 py-4">
-            <div className="flex items-center gap-2 text-muted-foreground">
-                {icon}
-                <span className="caption">{label}</span>
-            </div>
-
-            <p className="mt-2 text-sm font-semibold text-foreground">
-                {value}
-            </p>
-        </div>
     );
 }
 

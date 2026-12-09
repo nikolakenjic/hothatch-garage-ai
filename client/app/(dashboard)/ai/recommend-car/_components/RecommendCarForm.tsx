@@ -78,7 +78,7 @@ export default function RecommendCarForm() {
                 <Button
                     type="button"
                     variant="outline"
-                    className="mt-6"
+                    className="mt-6 h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto"
                     onClick={handleReset}
                 >
                     <RotateCcw className="size-4" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function RecommendCarForm() {
                 type="submit"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full font-semibold"
+                className="h-auto min-h-11 w-full whitespace-normal py-3 font-semibold [overflow-wrap:anywhere]"
             >
                 {isSubmitting ? (
                     <>
