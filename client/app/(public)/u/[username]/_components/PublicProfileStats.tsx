@@ -11,10 +11,8 @@ export default function PublicProfileStats({stats}: Props) {
         return (
             <GlassPanel>
                 <h2 className="section-title">Statistics</h2>
-
                 <p className="body-text mt-2">
-                    This user has chosen to keep their garage statistics
-                    private.
+                    This user has chosen to keep their garage statistics private.
                 </p>
             </GlassPanel>
         );
@@ -22,36 +20,30 @@ export default function PublicProfileStats({stats}: Props) {
 
     return (
         <GlassPanel>
-            <h2 className="section-title">Statistics</h2>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Vehicles</p>
-
-                    <p className="mt-3 text-3xl font-black">
+            <h2 className="section-title">Garage statistics</h2>
+            <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+                <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted p-4 sm:p-5">
+                    <dt className="text-sm text-muted-foreground">Vehicles</dt>
+                    <dd className="mt-3 text-2xl font-black [overflow-wrap:anywhere] sm:text-3xl">
                         {stats.totalCars}
-                    </p>
+                    </dd>
                 </div>
-
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Modifications</p>
-
-                    <p className="mt-3 text-3xl font-black">
+                <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted p-4 sm:p-5">
+                    <dt className="text-sm text-muted-foreground [overflow-wrap:anywhere]">Modifications</dt>
+                    <dd className="mt-3 text-2xl font-black [overflow-wrap:anywhere] sm:text-3xl">
                         {stats.totalModifications}
-                    </p>
+                    </dd>
                 </div>
-
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Recorded cost</p>
-
-                    <p className="mt-3 text-3xl font-black">
+                <div className="col-span-2 min-w-0 rounded-xl border border-border-subtle bg-surface-muted p-4 sm:p-5 lg:col-span-1">
+                    <dt className="text-sm text-muted-foreground">Recorded cost</dt>
+                    <dd className="mt-3 text-2xl font-black [overflow-wrap:anywhere] sm:text-3xl">
                         {formatEuro(stats.totalRecordedCost)}
-                    </p>
-                    <p className="body-text mt-2">
-                        Entered costs across all modification statuses.
-                    </p>
+                        <p className="body-text mt-2 font-normal">
+                            Entered costs across all modification statuses, not payments.
+                        </p>
+                    </dd>
                 </div>
-            </div>
+            </dl>
         </GlassPanel>
     );
 }

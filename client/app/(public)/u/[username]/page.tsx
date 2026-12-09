@@ -1,3 +1,4 @@
+import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 
 import {PageContainer} from '@/components/layout';
@@ -7,6 +8,11 @@ import UserService from '@/services/user.service';
 import PublicGarage from './_components/PublicGarage';
 import PublicProfileHeader from './_components/PublicProfileHeader';
 import PublicProfileStats from './_components/PublicProfileStats';
+
+export const metadata: Metadata = {
+    title: 'Public profile | HotHatch Garage AI',
+    description: 'View the profile and garage details this owner has chosen to share.',
+};
 
 type Props = {
     params: Promise<{
@@ -32,7 +38,7 @@ export default async function PublicProfilePage({params}: Props) {
     const {profile, stats, cars} = data;
 
     return (
-        <main className="page-shell">
+        <main id="main-content" className="page-shell">
             <PageContainer className="space-y-8 py-8 md:py-10">
                 <PublicProfileHeader profile={profile} />
                 <PublicProfileStats stats={stats} />
