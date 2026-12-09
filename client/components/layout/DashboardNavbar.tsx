@@ -55,6 +55,8 @@ export default function DashboardNavbar() {
         return null;
     }
 
+    const accountLabel = user.username?.trim() || user.email.split('@')[0];
+
     return (
         <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
             <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-8">
@@ -121,8 +123,11 @@ export default function DashboardNavbar() {
                                     <UserRound className="size-3.5 text-muted-foreground" aria-hidden="true" />
                                 </div>
 
-                                <span className="hidden max-w-40 truncate text-sm font-medium lg:inline">
-                                    {user.email}
+                                <span
+                                    className="hidden max-w-40 truncate text-sm font-medium lg:inline"
+                                    title={accountLabel}
+                                >
+                                    {accountLabel}
                                 </span>
 
                                 <ChevronDown className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
