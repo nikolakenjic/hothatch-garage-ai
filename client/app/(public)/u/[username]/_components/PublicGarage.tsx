@@ -11,7 +11,6 @@ export default function PublicGarage({publicGarage, cars}: PublicGarageProps) {
         return (
             <GlassPanel>
                 <h2 className="section-title">Garage</h2>
-
                 <p className="body-text mt-2">
                     This user has chosen not to share their garage publicly.
                 </p>
@@ -23,48 +22,38 @@ export default function PublicGarage({publicGarage, cars}: PublicGarageProps) {
         return (
             <GlassPanel>
                 <h2 className="section-title">Garage</h2>
-
-                <p className="body-text mt-2">No public vehicles yet.</p>
+                <p className="body-text mt-2">No vehicles shared yet.</p>
             </GlassPanel>
         );
     }
 
     return (
         <GlassPanel>
-            <h2 className="section-title">Garage</h2>
-
+            <h2 className="section-title">Public garage</h2>
+            <p className="body-text mt-2">Vehicle details shared by this owner.</p>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
                 {cars.map((car) => (
-                    <div
+                    <article
                         key={car.id}
-                        className="rounded-xl border border-border-subtle bg-surface-muted p-5"
+                        className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted p-4 sm:p-5"
                     >
-                        <h3 className="card-title">
+                        <h3 className="card-title [overflow-wrap:anywhere]">
                             {car.brand} {car.model}
                         </h3>
-
-                        <p className="body-text mt-1">
-                            {car.nickname ?? 'No nickname'}
-                        </p>
-
-                        <div className="mt-4 grid grid-cols-2 gap-y-2 text-sm text-muted-foreground">
-                            <span>Year</span>
-                            <span>{car.year}</span>
-
-                            <span>Fuel</span>
-                            <span>{car.fuelType ?? '-'}</span>
-
-                            <span>Power</span>
-                            <span>
-                                {car.horsepower !== undefined
-                                    ? `${car.horsepower} HP`
-                                    : '-'}
-                            </span>
-
-                            <span>Transmission</span>
-                            <span>{car.transmission ?? '-'}</span>
-                        </div>
-                    </div>
+                        {car.nickname ? (
+                            <p className="body-text mt-1 [overflow-wrap:anywhere]">{car.nickname}</p>
+                        ) : null}
+                        <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-3 text-sm [&_dd]:text-right [&_dd]:text-foreground [&_dd]:[overflow-wrap:anywhere] [&_dt]:text-muted-foreground">
+                            <dt>Model year</dt>
+                            <dd>{car.year}</dd>
+                            <dt>Fuel</dt>
+                            <dd>{car.fuelType || 'Not added'}</dd>
+                            <dt>Power</dt>
+                            <dd>{car.horsepower != null ? `${car.horsepower} hp` : 'Not added'}</dd>
+                            <dt>Transmission</dt>
+                            <dd>{car.transmission || 'Not added'}</dd>
+                        </dl>
+                    </article>
                 ))}
             </div>
         </GlassPanel>

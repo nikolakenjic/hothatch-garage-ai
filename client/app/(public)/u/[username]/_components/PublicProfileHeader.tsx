@@ -40,9 +40,9 @@ export default function PublicProfileHeader({
     const initial = displayName.charAt(0).toUpperCase();
 
     return (
-        <GlassPanel variant="elevated" className="overflow-hidden">
-            <div className="flex flex-col gap-8 p-6 md:p-8 lg:flex-row lg:items-end lg:justify-between">
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <GlassPanel variant="elevated" padding="lg">
+            <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-start">
                     {avatarUrl && failedAvatarUrl !== avatarUrl ? (
                         <Image
                             src={avatarUrl}
@@ -63,16 +63,16 @@ export default function PublicProfileHeader({
                     <div className="min-w-0">
                         <p className="eyebrow">Public profile</p>
 
-                        <h1 className="page-title mt-3 break-words">
+                        <h1 className="page-title mt-3 [overflow-wrap:anywhere]">
                             {displayName}
                         </h1>
 
-                        <p className="mt-2 text-sm font-medium text-primary">
+                        <p className="mt-2 text-sm font-medium text-primary [overflow-wrap:anywhere]">
                             @{profile.username}
                         </p>
 
                         {profile.bio ? (
-                            <p className="body-large mt-4 max-w-2xl whitespace-pre-wrap">
+                            <p className="body-large mt-4 max-w-2xl whitespace-pre-wrap [overflow-wrap:anywhere]">
                                 {profile.bio}
                             </p>
                         ) : (
@@ -81,9 +81,9 @@ export default function PublicProfileHeader({
                             </p>
                         )}
 
-                        <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+                        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <CalendarDays
-                                className="size-4"
+                                className="size-4 shrink-0"
                                 aria-hidden="true"
                             />
                             Member since{' '}
@@ -94,7 +94,7 @@ export default function PublicProfileHeader({
                     </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:w-72 lg:grid-cols-1">
+                <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:w-60 lg:grid-cols-1">
                     <ProfileBadge
                         icon={<Globe2 className="size-4" aria-hidden="true" />}
                         label="Profile"
