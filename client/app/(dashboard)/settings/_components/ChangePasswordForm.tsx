@@ -162,7 +162,7 @@ export default function ChangePasswordForm() {
                     <Button
                         type="submit"
                         disabled={isSubmitting || !isDirty}
-                        className="font-semibold"
+                        className="h-auto min-h-11 w-full whitespace-normal py-3 font-semibold sm:w-auto"
                     >
                         {isSubmitting ? (
                             <>

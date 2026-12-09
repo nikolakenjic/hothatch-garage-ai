@@ -108,7 +108,7 @@ export default function PreferencesSettingsForm({
                                     key={option.value}
                                     type="button"
                                     variant={isSelected ? 'default' : 'outline'}
-                                    className="h-11"
+                                    className="h-11 min-w-0 px-2 text-xs sm:px-4 sm:text-sm"
                                     onClick={() =>
                                         setValue('theme', option.value, {
                                             shouldDirty: true,
@@ -130,7 +130,7 @@ export default function PreferencesSettingsForm({
                     <Button
                         type="submit"
                         disabled={isSubmitting || !isDirty}
-                        className="h-11 font-semibold"
+                        className="h-11 w-full font-semibold sm:w-auto"
                     >
                         <Save className="size-4" aria-hidden="true" />
                         {isSubmitting ? 'Saving theme...' : 'Save theme'}

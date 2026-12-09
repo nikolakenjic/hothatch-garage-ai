@@ -171,7 +171,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         type="submit"
                         size="lg"
                         disabled={isSubmitting || !isDirty}
-                        className="font-semibold"
+                        className="w-full font-semibold sm:w-auto"
                     >
                         <Save className="size-4" aria-hidden="true" />
 

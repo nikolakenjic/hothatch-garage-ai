@@ -28,7 +28,7 @@ export default function GeneratedRecommendationContent({
 }: GeneratedRecommendationContentProps) {
     return (
         <div className="mt-6 min-w-0 space-y-4">
-            <Button asChild variant="outline" className="h-11">
+            <Button asChild variant="outline" className="h-auto min-h-11 w-full whitespace-normal py-3 sm:w-auto">
                 <Link href={historyHref}>
                     <History className="size-4" aria-hidden="true" />
                     View saved AI advice
