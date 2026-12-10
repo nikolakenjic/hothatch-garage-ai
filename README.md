@@ -6,7 +6,12 @@ HotHatch Garage AI helps car enthusiasts manage their vehicles, track modificati
 
 Built with Next.js, React, TypeScript, Node.js, Express, MongoDB, and Groq.
 
-**Live Application:** https://hothatch-garage-ai.vercel.app/
+**Live application:** [HotHatch Garage AI](https://hothatch-garage-ai.vercel.app/)
+
+Current V1 development is reviewed through pull requests into `develop`. Release work is promoted to `main` separately; the live deployment may differ from unreleased development work.
+
+- [Frontend setup and architecture](client/README.md)
+- [V1 manual verification and remaining release checks](docs/v1-manual-verification.md)
 
 ---
 
@@ -27,17 +32,21 @@ Built with Next.js, React, TypeScript, Node.js, Express, MongoDB, and Groq.
 ### Garage Management
 
 - Add, view, update, and delete vehicles
+- Private dashboard with vehicle totals, modification status, recorded costs, and recent saved advice
 - Manage personal vehicle collections
-- Search, filter, and paginate vehicles
+- Search vehicles by brand, model, or nickname and paginate results
 - View detailed vehicle information
 - User-based resource ownership protection
 
 ### Modifications
 
 - Create and manage vehicle modifications
-- Track modification details and costs
-- View modification summaries
+- Track planned, ordered, installed, and removed modifications
+- Record optional costs and view totals grouped by status
+- Create and edit modifications in dialogs
 - Associate modifications with owned vehicles
+
+Recorded modification costs are entered amounts across all statuses, including planned upgrades. They are not a payment ledger.
 
 ### AI Garage Advisor
 
@@ -131,7 +140,11 @@ Key architectural decisions include centralized error handling, reusable ownersh
 
 The frontend uses Next.js App Router, combining Server Components for server-side data access with Client Components for interactive functionality.
 
-Shared API communication is organized through a service layer. Authentication also uses Next.js API routes to support cookie forwarding between the frontend and backend.
+Browser requests use the service layer through a same-origin Next.js backend proxy. Server Components call Express directly with the authenticated cookie header. Express validates authentication and ownership for protected resources.
+
+The private entry point is `/dashboard`. Public profiles live at `/u/[username]`; garage visibility controls whether their vehicles and statistics are shared. Saved AI recommendations remain part of the authenticated workspace.
+
+See the [frontend guide](client/README.md#request-and-session-flow) for session restoration, routes, and shared UI conventions.
 
 ### Google OAuth Flow
 
@@ -200,7 +213,7 @@ cd hothatch-garage-ai
 
 ```bash
 cd server
-npm install
+npm ci
 ```
 
 Copy `server/.env.example` to `server/.env` and replace the placeholders with your own configuration.
@@ -235,7 +248,7 @@ From the repository root:
 
 ```bash
 cd client
-npm install
+npm ci
 ```
 
 Copy `client/.env.example` to `client/.env.local`.
@@ -269,7 +282,9 @@ Start the frontend:
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Keep both development servers running in separate terminals. The example backend configuration uses port `3010`, and its `CLIENT_URL` must match the frontend origin.
+
+For a frontend on port `3100` or a Webpack development fallback, follow the [frontend port instructions](client/README.md#using-another-frontend-port).
 
 Configure the corresponding local redirect URI in Google Cloud Console before using Google sign-in.
 
@@ -416,8 +431,10 @@ Known limitations and future improvements:
 
 ## Project Status
 
-**V1 — Deployed**
+**V1 stabilization in develop**
 
-The core application, including Google authentication, garage management, modifications, user settings, and AI recommendations, is available in production.
+A live application is available. The current V1 changes are being prepared for a separate release to `main`, with documentation, portfolio preparation, and the remaining release checks tracked before promotion.
 
-**Live Demo:** https://hothatch-garage-ai.vercel.app/
+Core local smoke checks are recorded in the [manual verification guide](docs/v1-manual-verification.md). The guide also identifies flows that still need release validation.
+
+**Live demo:** [HotHatch Garage AI](https://hothatch-garage-ai.vercel.app/)
