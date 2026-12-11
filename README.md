@@ -14,6 +14,7 @@ Current V1 development is reviewed through pull requests into `develop`. Release
 - [Five-minute walkthrough and technical discussion](docs/project-walkthrough.md)
 - [Frontend setup and architecture](client/README.md)
 - [V1 manual verification and remaining release checks](docs/v1-manual-verification.md)
+- [V1 release preparation and deployment checks](docs/v1-release.md)
 
 ---
 

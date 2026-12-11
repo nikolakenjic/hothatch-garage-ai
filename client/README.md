@@ -46,16 +46,29 @@ The API URL remains `http://localhost:3010/api/v1` while the backend stays on po
 From `client`:
 
 ```powershell
-npm run dev -- --port 3100
+npm.cmd run dev -- --port 3100
 ```
+
+These PowerShell examples use `npm.cmd` so script arguments reach Next.js unchanged.
 
 Restart the applications after changing environment variables. Use the same hostname consistently when configuring the frontend origin and OAuth callback.
 
 If the default development bundler stalls while compiling, the project can also run with Webpack:
 
 ```powershell
-npm run dev -- --webpack --port 3100
+npm.cmd run dev -- --webpack --port 3100
 ```
+
+## Running a production build locally
+
+Stop the development server before building or starting the production server; both use the same `.next` directory. From `client`, using the configured local environment:
+
+```powershell
+npm.cmd run build
+npm.cmd run start -- --hostname 127.0.0.1 --port 3100
+```
+
+Open [localhost:3100](http://localhost:3100), matching the frontend origin configured above. Keep the local backend running separately. Stop the production server with Ctrl+C before restarting development. A local production frontend against a development backend does not validate deployed cookies, provider credentials, or hosting settings.
 
 ## Routes
 
