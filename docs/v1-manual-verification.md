@@ -34,6 +34,8 @@ The review used existing records. Blank-form submissions exercised client valida
 
 These local smoke checks do not certify a production release. No automated test suite or production build was run as part of this manual review.
 
+The separate [release preparation record](v1-release.md) documents the production builds and local production-frontend smoke check performed on 11 December 2026. It also tracks hosting configuration that remains unverified.
+
 ## Checks remaining before release
 
 Use the intended release candidate and appropriate owner-approved data to verify the following:
