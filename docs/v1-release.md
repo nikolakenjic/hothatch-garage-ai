@@ -30,14 +30,28 @@ Use `npm.cmd` for PowerShell commands that forward flags to Next.js. In this env
 | Vercel | Install / build | `npm ci` / `npm run build` |
 | Render | Root directory | `server` |
 | Render | Branch | `main` |
-| Render | Build command | `npm ci && npm run build` |
+| Render | Build command | `npm ci --include=dev && npm run build` |
 | Render | Start command | `npm start` |
 | Render | Health check path | `/api/v1/health` |
 | Both | Node.js | A version supported by both package manifests: `>=22 <25` |
 
-Read-only Render observation on 11 December: branch `main`, root `server`, start `npm start`, and last successful commit `6003e20`. Its build command was `npm install && npm run build`; the Health Check Path was empty. Apply the target build command and health path before release. These settings were not changed during the review.
+### Current verification and production-mode correction
 
-Vercel build, production-branch, and environment settings remain unverified: the dashboard loaded only part of its interface during the review. Render environment values also remain unverified.
+On 12 December, Render was verified with branch `main`, root `server`, start `npm start`, and health path `/api/v1/health`. Saving the build command `npm ci && npm run build` and the health path triggered successful deployments of the existing `6003e20` commit. The API then returned 200 from its health endpoint.
+
+On 13 December, the owner identified `NODE_ENV=development` and applied the correction below. A subsequent direct review confirmed `NODE_ENV=production`, `CLIENT_URL=https://hothatch-garage-ai.vercel.app`, no `COOKIE_DOMAIN`, build command `npm ci --include=dev && npm run build`, and health path `/api/v1/health`. The new deployment of `6003e20` was marked succeeded and live; the public health endpoint returned 200. Use the same order when configuring a new environment:
+
+1. In Render **Settings**, save Build Command as `npm ci --include=dev && npm run build`. Wait for a successful deployment.
+2. In Render **Environment**, change only `NODE_ENV` to `production` and save with rebuild/deploy. Keep the existing frontend origin and omit `COOKIE_DOMAIN`.
+3. Wait for the new deployment to become live, confirm the saved environment value and health response, then verify sign-in and session restoration over HTTPS.
+
+The compiler and TypeScript declarations are in `server/package.json` under `devDependencies`. npm normally omits those packages when `NODE_ENV=production`; `--include=dev` explicitly installs the build tools. It does not change the application's environment to development. `npm start` still runs the compiled `dist/server.js` with production settings. See the [npm ci configuration reference](https://docs.npmjs.com/cli/v10/commands/npm-ci/#include).
+
+The backend enables authentication-cookie `Secure` and its reverse-proxy configuration only in production mode. A healthy API response alone does not verify those authentication settings.
+
+Vercel was verified with the Next.js preset, root `client`, Node.js 24, production branch `main`, and automatic build/install commands without overrides. Google variable names were present for Production; `NEXT_PUBLIC_API_URL` was scoped to Production and Preview. Their saved values are write-only, so their exact alignment remains unverified.
+
+A read-only check on 13 December confirmed that the deployed Google start endpoint redirects to Google with the production callback, `state`, `nonce`, and PKCE S256. Its transaction cookie had `HttpOnly`, `Secure`, and path `/api/auth/google`. This verifies the start of the flow; completing Google authorization, backend audience validation, and session restoration remain separate checks. The existing public profile returned 200 through both the backend and frontend proxy; its private garage data remained absent. The first proxy attempt timed out before the backend responded; a retry succeeded. The cause of that delay is unconfirmed.
 
 ### Environment alignment
 

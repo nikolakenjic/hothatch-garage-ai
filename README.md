@@ -417,6 +417,10 @@ Production Deployment
 
 The `main` branch is used for production releases.
 
+For the Render backend, use root `server`, build command `npm ci --include=dev && npm run build`, start command `npm start`, and `NODE_ENV=production`. The build explicitly includes development dependencies because TypeScript and its declarations are needed to compile the server. This does not select development mode at runtime.
+
+Follow the [release preparation guide](docs/v1-release.md#current-verification-and-production-mode-correction) for the configuration order and deployed verification.
+
 ---
 
 ## Current Limitations & Roadmap
