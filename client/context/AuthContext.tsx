@@ -100,12 +100,15 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
     const logout = async () => {
         try {
             await AuthService.logout();
-        } finally {
-            authVersion.current += 1;
-            setUser(null);
-            setIsLoading(false);
-            router.replace('/login');
+        } catch {
+            toast.error('Could not sign out. Please try again.');
+            return;
         }
+
+        authVersion.current += 1;
+        setUser(null);
+        setIsLoading(false);
+        router.replace('/login');
     };
 
     const clearUser = () => {
