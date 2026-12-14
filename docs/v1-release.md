@@ -20,6 +20,32 @@ The frontend used `http://localhost:3010/api/v1` and the running local developme
 
 Use `npm.cmd` for PowerShell commands that forward flags to Next.js. In this environment, `npm run start -- --hostname 127.0.0.1 --port 3100` lost its flags and failed; the explicit Windows command forwarded them correctly. See [frontend setup](../client/README.md#running-a-production-build-locally).
 
+## Candidate review — 14 December 2026
+
+Candidate code: `11befd8` on `develop`, after PR #71. Production still runs `6003e20`; this review did not promote `main`.
+
+| Check | Evidence and result |
+| --- | --- |
+| Frontend production build | Passed with Next.js 16.2.6 and Turbopack, including TypeScript and generation of all 23 static pages |
+| Vercel commit status | GitHub reported success for the candidate's [Vercel deployment](https://vercel.com/nikolanico89-9761/hothatch-garage-ai/5TaayGexhaNasfkTEfcH96BP8zti); its preview UI was not reviewed here |
+| Local production start and sign-in | Passed; the owner signed into the existing three-vehicle account |
+| Dashboard and owned vehicle | Displayed three vehicles, one modification, recorded cost of EUR 500, and the GTD's 170 hp / 350 Nm; tyres remained Planned |
+| Other account's vehicle API | Returned Car not found with no vehicle data |
+| Other account's vehicle AI-history API | Returned Car not found with no recommendation data |
+| Other account's vehicle page | Displayed the Vehicle not found screen |
+| Malformed vehicle ID | Displayed the Vehicle not found screen |
+| Existing saved AI advice | Listed two records; the saved build plan expanded with its Markdown table, collapsed, and returned to the unchanged owned vehicle |
+
+The browser checks used a production frontend build on localhost:3100 against the current local development backend on port 3010. Both account/vehicle sets already existed. No vehicle, modification, AI response, or account-setting changes were made, and no automated test suite was run. The development frontend was restored after the review.
+
+### Authentication follow-up — 13 December
+
+On the existing `6003e20` production deployment, email/password sign-in and an explicitly invoked refresh navigation returned to the owned garage. The owner also confirmed that Google sign-in worked for the configured account.
+
+After the waiting period, a browser visit to `/api/auth/me` returned Not authorized, no token. Normal navigation to `/garage` then restored access without entering credentials or manually opening a refresh route; a second `/api/auth/me` visit confirmed an authenticated response. Activity and the account changed during the wait, so this establishes missing-access-token recovery rather than a precisely timed expiry test of an unchanged session. Repeat the recovery scenario on the intended deployed release because `develop` uses a newer restoration implementation.
+
+PR #71's logout change was checked locally: an unavailable backend produced a visible error while retaining the authenticated dashboard; after restarting the backend, logout returned to login and a direct protected-route visit redirected to login. Frontend TypeScript and ESLint passed for that change. This does not cover password-reset, password-change, or account-deletion revocation.
+
 ## Hosting configuration
 
 | Service | Setting | Release target |
@@ -67,9 +93,11 @@ Review values in the hosting dashboards without copying secrets into issues, PRs
 
 ## Promotion and deployed verification
 
+The updated frontend can send `null` when clearing optional fields; the older backend rejects those updates. Arrange backend availability before the new frontend starts serving production traffic. A proposed rollout is to disable Vercel's automatic domain assignment before merging the release PR, then promote its staged production build after Render is ready. See [staging and promoting a production deployment](https://vercel.com/docs/deployments/promoting-a-deployment#staging-and-promoting-a-production-deployment). This review did not change the promotion setting or deploy `develop` to production.
+
 1. Complete the remaining functional checks in the manual guide. Confirm the intended release commit and both hosting configurations; record any accepted limitation explicitly.
 2. Open a release PR from `develop` into `main`. Review its full diff and record the currently working deployment commits before merging.
-3. After the owner merges, verify that both services deploy the intended release code. A Vercel preview on `develop` does not establish that the production alias has changed.
+3. After the owner merges, wait for the Render deployment of the intended release code and check API health. Once the staged Vercel production build succeeds, promote it and verify the production alias. A preview on `develop` does not establish that the production alias has changed. Restore the prior automatic domain-assignment setting after the coordinated rollout if that remains the owner's chosen workflow.
 4. Open the deployed API's `/api/v1/health` endpoint. Check the public landing page and guest redirects, then sign in and verify dashboard totals, garage search, the owned vehicle, and saved AI history.
 5. Verify session restoration, logout, Google sign-in, and account email delivery against the deployed configuration. Use intended owner-approved data for write checks; do not create placeholder portfolio records.
 6. Record the date, frontend/backend deployed commits, outcome, and unresolved issues. If a release fails, restore the known working frontend/backend versions together only after checking compatibility with any data changes; recheck health and sign-in.
