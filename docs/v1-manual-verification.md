@@ -34,7 +34,7 @@ The review used existing records. Blank-form submissions exercised client valida
 
 These local smoke checks do not certify a production release. No automated test suite or production build was run as part of this manual review.
 
-The separate [release preparation record](v1-release.md) documents the production builds and local production-frontend smoke check performed on 11 December 2026. It also tracks hosting configuration that remains unverified.
+The [release preparation record](v1-release.md) also records the 11 December build, the 13 December production authentication follow-up, and the [14 December candidate review](v1-release.md#candidate-review--14-december-2026). The original table above describes the 9–10 December review; later results have their own commit and environment scope.
 
 ## Checks remaining before release
 
@@ -43,9 +43,9 @@ Use the intended release candidate and appropriate owner-approved data to verify
 - A public profile with an intentionally shared, non-empty garage displays its vehicle cards and statistics. The available profile in this review kept its garage private.
 - Successful vehicle and modification writes, deletion behavior, and pagination with enough records to exercise multiple pages.
 - New AI generation, provider failure handling, and generation limits. Existing saved responses were used in this review.
-- Email verification and password recovery delivery, Google sign-in with the intended audience, logout, and session revocation.
+- Email verification and password recovery delivery, Google sign-in beyond the owner's configured test audience, and session revocation after credential/account operations. The follow-up record covers ordinary sign-in, refresh, and logout.
 - Password change and account deletion, using an account whose owner intends those operations.
-- The final production build, deployment environment, OAuth callback URLs, and a smoke check of the deployed release.
+- Promotion and smoke checks of the intended deployed release, including its environment and OAuth configuration. Local candidate builds and existing production behavior are recorded separately.
 
 Existing backend test commands and their scope are documented in the [project README](../README.md#backend-tests).
 
