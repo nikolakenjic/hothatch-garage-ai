@@ -30,7 +30,18 @@ export const generateAIContent = async (
             max_completion_tokens: 2048,
         });
 
-        const content = response.choices[0]?.message?.content?.trim();
+        const choice = response.choices[0];
+
+        if (choice?.finish_reason === 'length') {
+            console.error('AI provider response was truncated', {model});
+
+            throw new AppError(
+                'The AI response was cut short. Please try again with a more focused request.',
+                BAD_GATEWAY,
+            );
+        }
+
+        const content = choice?.message?.content?.trim();
 
         if (!content) {
             console.error('AI provider returned an empty response', {
