@@ -71,6 +71,12 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
         response.headers.set('Content-Type', contentType);
     }
 
+    const retryAfter = backendResponse.headers.get('retry-after');
+
+    if (retryAfter) {
+        response.headers.set('Retry-After', retryAfter);
+    }
+
     const setCookies = backendResponse.headers.getSetCookie();
 
     for (const cookie of setCookies) {
