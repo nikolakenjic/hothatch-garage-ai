@@ -106,7 +106,7 @@ export default function CarCard({car, showDeleteAction = true}: CarCardProps) {
                 <div className="flex items-center justify-between border-t border-border-subtle bg-surface-muted/40 px-6 py-3">
                     <span className="caption">Garage vehicle</span>
 
-                    <DeleteCarButton carId={car._id} />
+                    <DeleteCarButton carId={car._id} carName={carName + ' (' + car.year + ')'} />
                 </div>
             ) : null}
         </GlassPanel>

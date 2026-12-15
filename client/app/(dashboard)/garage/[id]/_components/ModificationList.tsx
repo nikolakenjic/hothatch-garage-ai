@@ -154,7 +154,7 @@ function ModificationCard({modification}: ModificationCardProps) {
             </div>
             <div className="flex shrink-0 items-center gap-2">
                 <EditModificationButton mod={modification} />
-                <DeleteModificationButton modId={modification._id} />
+                <DeleteModificationButton modId={modification._id} title={modification.title} />
             </div>
         </div>
     );
