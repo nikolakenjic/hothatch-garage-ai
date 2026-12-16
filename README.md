@@ -10,6 +10,8 @@ Built with Next.js, React, TypeScript, Node.js, Express, MongoDB, and Groq.
 
 Current V1 development is reviewed through pull requests into `develop`. Release work is promoted to `main` separately; the live deployment may differ from unreleased development work.
 
+**Demo access limitation:** Email registration and password recovery are limited by the reviewed Resend test sender. Existing verified accounts can sign in; general Google sign-in access still needs OAuth audience verification. See the [release scope and email limitation](docs/v1-release.md#email-delivery-limitation-and-deferred-domain-setup).
+
 - [Portfolio case study](docs/project-case-study.md)
 - [Five-minute walkthrough and technical discussion](docs/project-walkthrough.md)
 - [Frontend setup and architecture](client/README.md)

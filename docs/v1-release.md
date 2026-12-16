@@ -46,6 +46,43 @@ After the waiting period, a browser visit to `/api/auth/me` returned Not authori
 
 PR #71's logout change was checked locally: an unavailable backend produced a visible error while retaining the authenticated dashboard; after restarting the backend, logout returned to login and a direct protected-route visit redirected to login. Frontend TypeScript and ESLint passed for that change. This does not cover password-reset, password-change, or account-deletion revocation.
 
+## Candidate checkpoint — 16 December 2026
+
+Candidate: **`523a2c8` on `develop`**, after PR #77. `main` remains `6003e20`; this checkpoint did not promote or deploy the candidate.
+
+Windows PowerShell, Node.js 22.15.0, Next.js 16.2.6. The frontend build used the local backend URL on port 3010. The development frontend was stopped for the build and restored afterward.
+
+| Check | Result |
+| --- | --- |
+| Backend `npm.cmd run build` | Passed |
+| Frontend `npm.cmd run lint` | Passed across the frontend |
+| Frontend `npm.cmd run build` | Passed with Turbopack; TypeScript and the 23/23 page-generation step completed |
+| Hosting or production promotion | Not performed |
+
+### Follow-up verification
+
+These results were observed while preparing the changes subsequently merged into the candidate. They are scoped to those checks, rather than a claim that every application flow was repeated on the final production build.
+
+| Change | Evidence and limits |
+| --- | --- |
+| [PR #73: AI limit feedback](https://github.com/nikolakenjic/hothatch-garage-ai/pull/73) | JSON errors match the frontend reader, and the proxy forwards Retry-After. TypeScript and targeted ESLint passed; a live user quota was not exhausted. |
+| [PR #74: Incomplete AI answers](https://github.com/nikolakenjic/hothatch-garage-ai/pull/74) | The provider client rejects completion-limit truncation before persistence. Backend build passed; a real truncated Groq response was not forced. |
+| [PR #75: Deletion confirmation](https://github.com/nikolakenjic/hothatch-garage-ai/pull/75) | Existing vehicle and modification dialogs identify the record. Cancel/Escape and focus return worked; the vehicle dialog fit a 375 px viewport. No record was deleted. |
+| [PR #76: Cost precision](https://github.com/nikolakenjic/hothatch-garage-ai/pull/76) | Form/create/update schemas accepted zero, cent amounts and omitted cost, and rejected negative or sub-cent amounts. The edit form showed the inline error for 19.999; Cancel preserved the actual saved cost. |
+| [PR #77: Page recovery](https://github.com/nikolakenjic/hothatch-garage-ai/pull/77) | During a real local backend outage, Try again retained the error. After restart and health 200, the same button restored the garage, navigation and account menu while preserving search=GTD, without reloading or entering credentials. |
+
+On 14 December, saving the existing vehicle and modification values also closed their dialogs; reloading retained 170 hp, 350 Nm and the existing EUR 500 cost. This covers unchanged-value saves, not a new-value create/update/delete cycle.
+
+No automated suite was run in this checkpoint. No user records were created or deleted, no account privacy or credentials changed, and no new AI request was generated. The remaining functional checks are listed in the [manual verification guide](v1-manual-verification.md#checks-remaining-before-release).
+
+## Email delivery limitation and deferred domain setup
+
+The Render sender inspected on 14 December used the `resend.dev` testing domain. Resend restricts that sender to the address associated with the Resend account; sending to other recipients requires a verified domain and a matching sender. See the [Resend error reference](https://resend.com/docs/api-reference/errors). Domain setup is deferred; no domain purchase, DNS change, or email-provider migration is part of this checkpoint.
+
+Email/password login requires a verified email. Consequently, unrestricted email registration and password-recovery delivery are not ready with the reviewed sender configuration. Existing verified-account access can be demonstrated; Google sign-in was confirmed for the owner, while access beyond the configured OAuth audience remains unverified.
+
+Application and portfolio work can continue while this setup is deferred. Keep public onboarding readiness marked as incomplete, retain verification requirements, and verify delivery before advertising those flows as available to general users.
+
 ## Hosting configuration
 
 | Service | Setting | Release target |
