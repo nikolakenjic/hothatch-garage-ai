@@ -14,6 +14,7 @@ export const modificationFormSchema = z.object({
             z
                 .number({error: 'Enter a valid cost'})
                 .min(0, 'Cost cannot be negative')
+                .multipleOf(0.01, 'Cost must have at most two decimal places')
                 .optional(),
         ),
 });
