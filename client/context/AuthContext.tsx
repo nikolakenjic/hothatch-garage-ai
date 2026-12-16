@@ -18,6 +18,7 @@ type AuthContextType = {
     logout: () => Promise<void>;
     updateUser: (user: AuthUser) => void;
     clearUser: () => void;
+    refreshUser: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,6 +29,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
     const [user, setUser] = useState<AuthUser | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const authVersion = useRef(0);
+    const [restoreAttempt, setRestoreAttempt] = useState(0);
 
     useEffect(() => {
         const version = authVersion.current;
@@ -63,7 +65,11 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
         return () => {
             active = false;
         };
-    }, []);
+    }, [restoreAttempt]);
+
+    const refreshUser = () => {
+        setRestoreAttempt((attempt) => attempt + 1);
+    };
 
     const register = async (data: RegisterInput) => {
         const response = await AuthService.register(data);
@@ -127,6 +133,7 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
                 updateUser,
                 logout,
                 clearUser,
+                refreshUser,
             }}
         >
             {children}
