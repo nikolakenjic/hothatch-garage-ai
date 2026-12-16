@@ -36,9 +36,11 @@ These local smoke checks do not certify a production release. No automated test 
 
 The [release preparation record](v1-release.md) also records the 11 December build, the 13 December production authentication follow-up, and the [14 December candidate review](v1-release.md#candidate-review--14-december-2026). The original table above describes the 9–10 December review; later results have their own commit and environment scope.
 
+The [16 December checkpoint](v1-release.md#candidate-checkpoint--16-december-2026) adds the current candidate builds and the scoped follow-up results for AI error handling, deletion confirmations, cost precision, unchanged-value saves, and page recovery. These follow-ups do not close the remaining create/delete, provider-failure, or public-email checks below.
+
 ## Checks remaining before release
 
-Use the intended release candidate and appropriate owner-approved data to verify the following:
+Use the intended release candidate and appropriate owner-approved data to verify the following. Email-domain setup is deferred as recorded in the [release limitation](v1-release.md#email-delivery-limitation-and-deferred-domain-setup); public email onboarding remains incomplete until delivery is configured and verified.
 
 - A public profile with an intentionally shared, non-empty garage displays its vehicle cards and statistics. The available profile in this review kept its garage private.
 - Successful vehicle and modification writes, deletion behavior, and pagination with enough records to exercise multiple pages.
