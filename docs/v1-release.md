@@ -75,6 +75,20 @@ On 14 December, saving the existing vehicle and modification values also closed 
 
 No automated suite was run in this checkpoint. No user records were created or deleted, no account privacy or credentials changed, and no new AI request was generated. The remaining functional checks are listed in the [manual verification guide](v1-manual-verification.md#checks-remaining-before-release).
 
+## Functional follow-up — 16–17 December 2026
+
+Application code remained `523a2c8`; `caa80e9` is the subsequent documentation-only merge. Production `main` remained `6003e20`. This follow-up did not promote or deploy the candidate.
+
+On 16 December, the owner generated a new build plan for an existing vehicle. Saved history increased from two to three records. Reloading and reopening the new entry retained the same normalized rendered text. The existing modification also persisted as Ordered at EUR 500, with matching vehicle and dashboard totals; the agent observed the saved result rather than the status submission itself.
+
+On 17 December, 23 API checkpoints passed against a temporary local MongoDB replica set using the application's Express routes, authentication/ownership middleware and Mongoose models. They covered zero, unknown and decimal costs; omitted-field preservation; invalid-cost rejection; optional vehicle fields; cross-account denials; vehicle/modification creation and deletion; totals; and page 4 of a four-record result. Direct database reads confirmed that deleting the copied vehicle removed its modification and three saved AI answers while preserving unrelated records.
+
+A separate copy of the Next.js development frontend then verified vehicle and modification creation, decimal and empty-cost updates, optional-field clearing, dialog closure, reload persistence, and dashboard totals. Zero remained a recorded amount; clearing cost removed it from the recorded-cost count. After deleting the temporary vehicle through the API, the refreshed dashboard returned to three vehicles, one modification and EUR 500. The final browser deletion confirmation and browser pagination controls were not exercised.
+
+All 17 December writes used isolated copies of existing data. Source fingerprints matched before and after both isolated reviews. Temporary local tokens identified copied accounts; this did not repeat sign-in, OAuth or refresh verification. Temporary services, token files and the copied frontend were cleaned up. No source records, credentials or privacy settings were changed, no external provider/email request was sent, and no new automated suite or framework was added.
+
+No application defect was found in these scenarios, so this follow-up changes documentation only. The 16 December build results above still apply to the unchanged application code; builds were not repeated for this documentation update. See the [manual follow-up](v1-manual-verification.md#write-and-persistence-follow-up--1617-december-2026) for the coverage and [remaining checks](v1-manual-verification.md#checks-remaining-before-release). Isolated local success does not certify the deployed release or remove the email-delivery limitation below.
+
 ## Email delivery limitation and deferred domain setup
 
 The Render sender inspected on 14 December used the `resend.dev` testing domain. Resend restricts that sender to the address associated with the Resend account; sending to other recipients requires a verified domain and a matching sender. See the [Resend error reference](https://resend.com/docs/api-reference/errors). Domain setup is deferred; no domain purchase, DNS change, or email-provider migration is part of this checkpoint.
