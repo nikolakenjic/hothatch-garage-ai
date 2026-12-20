@@ -61,16 +61,27 @@ Fresh temporary tokens identified the copied accounts. These checks do not verif
 
 Before/after fingerprints of the reviewed source records matched. The source retained three vehicles, one Ordered modification at EUR 500, and three saved AI answers. Temporary services were stopped; local token files and the copied frontend were removed. The original account, credentials, privacy settings and source records were not changed by the isolated review.
 
+## V1-02 functional verification
+
+The 19 December 2026 review used `d475ce6` on `develop`, a local Next.js development copy, the Express API and a temporary MongoDB replica set. The account had a masked identity and fresh local credentials. The review copied selected vehicle and modification fields and AI history references. It used a local substitute for Groq. All writes stayed in the temporary database. The selected source records matched before and after the review.
+
+| Check | Observation |
+| --- | --- |
+| Guest access | With sharing enabled, the browser and API showed three vehicles, one modification and EUR 500. Hiding the garage left the profile available (200) with no vehicles or statistics. Hiding the profile returned 404 and the browser showed “Profile unavailable”. The API responses contained only the expected public fields. |
+| Browser pagination and deletion | Eight extra copies brought the total to 11. Next and Previous worked across both pages. The confirmation named the only car on page 2 and initially focused Cancel. Confirming deletion returned the browser to vehicles 1–10 of 10 with no pagination controls. Database checks confirmed the extra copy was gone and all three starting vehicles remained. |
+| Password change via API | The old password failed (401) and the new one worked (200). Stored sessions fell from three to zero. Two previous refresh tokens failed (401), but both existing access tokens still returned 200 from `/auth/me` immediately after the change. |
+| Account deletion via API | After a successful refresh, deleting the test account removed its ten vehicles, one modification, four AI history references and one session. The user record was gone. Current and earlier access tokens and the current refresh token returned 401. The public profile returned 404. |
+| Simulated AI failures | Through the Next.js proxy, provider unavailability returned 503. Truncated and empty replies each returned 502. No partial advice was saved. |
+| AI request limit | Failed attempts counted toward the 20 requests per 15 minutes. Request 21 returned 429 through the proxy with `Retry-After` and a JSON message. The local provider received exactly 20 requests and history stayed at four entries. |
+
+**Session limitation.** Changing the password prevents renewal immediately. The [authentication middleware](../server/src/middlewares/auth.middleware.ts) checks the access token and whether the user exists. An issued token can remain valid for the rest of its [15-minute lifetime](../server/src/constants/auth.constants.ts). The review checked immediate access and did not time expiry. Account deletion removes the user and blocked access immediately in this check.
+
 ## Checks remaining before release
 
-Use the intended release candidate and appropriate owner-approved data to verify the following. Email-domain setup is deferred as recorded in the [release limitation](v1-release.md#email-delivery-limitation-and-deferred-domain-setup); public email onboarding remains incomplete until delivery is configured and verified.
-
-- A public profile with an intentionally shared, non-empty garage displays its vehicle cards and statistics. The available profile in this review kept its garage private.
-- Browser pagination controls and the final destructive confirmation with intentionally disposable data. Local API create/update/delete, ownership, cascading deletion and pagination passed in the isolated follow-up; repeat relevant write checks against the intended deployed release.
-- Live provider failure handling, truncated answers, and generation-limit behavior. New generation and saved-answer persistence passed locally on 16 December; provider failures and quota exhaustion were not forced.
-- Email verification and password recovery delivery, Google sign-in beyond the owner's configured test audience, and session revocation after credential/account operations. The follow-up record covers ordinary sign-in, refresh, and logout.
-- Password change and account deletion, using an account whose owner intends those operations.
-- Promotion and smoke checks of the intended deployed release, including its environment and OAuth configuration. Local candidate builds and existing production behavior are recorded separately.
+- Decide whether password changes must immediately end access on other devices. Repeat the agreed behavior for password changes and recovery with a disposable account.
+- Verify email delivery for account verification and password recovery, and Google sign-in beyond the configured test audience. The [email delivery limitation](v1-release.md#email-delivery-limitation-and-deferred-domain-setup) is still open.
+- Verify the browser feedback for provider errors and rate limits. The local simulation exercised the API and proxy. It did not force a live provider outage or exhaust a real account’s quota.
+- Confirm release configuration and repeat relevant guest, garage, account and AI checks on the deployed candidate. Use disposable data for destructive checks.
 
 Existing backend test commands and their scope are documented in the [project README](../README.md#backend-tests).
 
