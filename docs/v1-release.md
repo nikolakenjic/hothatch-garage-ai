@@ -89,6 +89,14 @@ All 17 December writes used isolated copies of existing data. Source fingerprint
 
 No application defect was found in these scenarios, so this follow-up changes documentation only. The 16 December build results above still apply to the unchanged application code; builds were not repeated for this documentation update. See the [manual follow-up](v1-manual-verification.md#write-and-persistence-follow-up--1617-december-2026) for the coverage and [remaining checks](v1-manual-verification.md#checks-remaining-before-release). Isolated local success does not certify the deployed release or remove the email-delivery limitation below.
 
+## V1-02 functional verification
+
+On 19 December 2026, the [isolated review of `d475ce6`](v1-manual-verification.md#v1-02-functional-verification) verified guest visibility, browser pagination and final vehicle deletion. The API also removed the disposable account and its related records. Simulated provider failures left AI history unchanged. Failed attempts counted toward the generation limit, and the proxy returned 429 with `Retry-After` on request 21.
+
+**Release decision.** A password change revoked refresh sessions immediately. Two previously issued access tokens still worked immediately afterward and can remain valid until expiry, up to 15 minutes from issuance. Decide whether this interval is acceptable before release.
+
+This local review used a development frontend and a simulated AI provider. No production build, automated suite, live provider failure, email delivery, Google sign-in or deployment was part of this run. See the [remaining checks](v1-manual-verification.md#checks-remaining-before-release).
+
 ## Email delivery limitation and deferred domain setup
 
 The Render sender inspected on 14 December used the `resend.dev` testing domain. Resend restricts that sender to the address associated with the Resend account; sending to other recipients requires a verified domain and a matching sender. See the [Resend error reference](https://resend.com/docs/api-reference/errors). Domain setup is deferred; no domain purchase, DNS change, or email-provider migration is part of this checkpoint.
