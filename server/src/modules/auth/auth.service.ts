@@ -111,7 +111,7 @@ export const loginService = async (email: string, password: string) => {
 };
 
 export const getCurrentUserService = async (userId: string) => {
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select('+passwordHash');
 
     if (!user) {
         throw new AppError('User not found', NOT_FOUND);
@@ -178,7 +178,7 @@ export const verifyEmailService = async (token: string) => {
     const user = await User.findOne({
         emailVerificationTokenHash: hashedToken,
         emailVerificationExpires: {$gt: new Date()},
-    });
+    }).select('+passwordHash');
 
     if (!user) {
         throw new AppError(

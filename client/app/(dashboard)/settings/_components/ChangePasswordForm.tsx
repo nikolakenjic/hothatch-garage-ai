@@ -9,7 +9,7 @@ import {KeyRound, LoaderCircle, Save} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
+import PasswordInput from '@/components/auth/PasswordInput';
 import {Label} from '@/components/ui/label';
 import {getErrorMessage} from '@/lib/errors';
 import UserService from '@/services/user.service';
@@ -94,9 +94,9 @@ export default function ChangePasswordForm() {
                     label="Current password"
                     error={errors.currentPassword?.message}
                 >
-                    <Input
+                    <PasswordInput
                         id="current-password"
-                        type="password"
+                        label="Current password"
                         autoComplete="current-password"
                         aria-invalid={Boolean(errors.currentPassword)}
                         aria-describedby={
@@ -115,9 +115,10 @@ export default function ChangePasswordForm() {
                         label="New password"
                         error={errors.newPassword?.message}
                     >
-                        <Input
+                        <PasswordInput
                             id="new-password"
-                            type="password"
+                            label="New password"
+                            showRequirements
                             autoComplete="new-password"
                             aria-invalid={Boolean(errors.newPassword)}
                             aria-describedby={
@@ -135,9 +136,9 @@ export default function ChangePasswordForm() {
                         label="Confirm new password"
                         error={errors.confirmPassword?.message}
                     >
-                        <Input
+                        <PasswordInput
                             id="confirm-password"
-                            type="password"
+                            label="Confirm new password"
                             autoComplete="new-password"
                             aria-invalid={Boolean(errors.confirmPassword)}
                             aria-describedby={
@@ -153,8 +154,9 @@ export default function ChangePasswordForm() {
 
                 <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
                     <p className="text-sm leading-6 text-muted-foreground">
-                        Changing your password invalidates existing refresh
-                        sessions on other devices.
+                        After you change your password, you’ll need to sign in
+                        again on all devices. Existing access can last up to
+                        15 minutes.
                     </p>
                 </div>
 

@@ -16,12 +16,14 @@ const registerFields: Field<RegisterInput>[] = [
         name: 'email',
         label: 'Email',
         type: 'email',
+        autoComplete: 'email',
         placeholder: 'you@example.com',
     },
     {
         name: 'password',
         label: 'Password',
         type: 'password',
+        autoComplete: 'new-password',
         placeholder: '••••••••',
     },
 ];

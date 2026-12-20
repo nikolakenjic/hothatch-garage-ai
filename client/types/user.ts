@@ -14,6 +14,7 @@ export type User = {
     id: string;
     email: string;
     isEmailVerified: boolean;
+    canChangePassword: boolean;
     username?: string;
     displayName?: string;
     bio?: string;

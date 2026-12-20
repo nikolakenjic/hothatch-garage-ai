@@ -78,13 +78,13 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
             toast.success(
                 'Account created. Check your email to verify your account.',
             );
+            router.replace('/login');
         } else {
             toast.warning(
-                'Account created, but the verification email could not be sent. You can request a new one.',
+                'Account created. We couldn’t send the verification email. Request a new link here.',
             );
+            router.replace('/resend-verification');
         }
-
-        router.replace('/login');
     };
 
     const login = async (data: LoginInput) => {

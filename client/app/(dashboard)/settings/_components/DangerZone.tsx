@@ -1,45 +1,26 @@
 'use client';
 
-import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {toast} from 'sonner';
-import {AlertTriangle, LoaderCircle, Trash2} from 'lucide-react';
+import {AlertTriangle, Trash2} from 'lucide-react';
 import {useAuth} from '@/context/AuthContext';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import {getErrorMessage} from '@/lib/errors';
+import DeleteConfirmationDialog from '@/components/shared/DeleteConfirmationDialog';
 import UserService from '@/services/user.service';
 
 export default function DangerZone() {
     const router = useRouter();
-    const [isDeleting, setIsDeleting] = useState(false);
     const {clearUser} = useAuth();
 
     const handleDeleteAccount = async () => {
-        const confirmed = window.confirm(
-            'This permanently deletes your account, cars, modifications, AI history, and active sessions. This action cannot be undone.',
-        );
+        await UserService.deleteAccount();
 
-        if (!confirmed) {
-            return;
-        }
-
-        try {
-            setIsDeleting(true);
-
-            await UserService.deleteAccount();
-
-            clearUser();
-            toast.success('Account deleted successfully');
-
-            router.replace('/register');
-            router.refresh();
-        } catch (error) {
-            toast.error(getErrorMessage(error));
-        } finally {
-            setIsDeleting(false);
-        }
+        clearUser();
+        toast.success('Account deleted successfully');
+        router.replace('/register');
+        router.refresh();
     };
 
     return (
@@ -78,28 +59,22 @@ export default function DangerZone() {
                     </p>
                 </div>
 
-                <Button
-                    type="button"
-                    variant="destructive"
-                    disabled={isDeleting}
-                    onClick={handleDeleteAccount}
-                    className="h-auto min-h-11 w-full shrink-0 whitespace-normal py-3 sm:w-auto"
-                >
-                    {isDeleting ? (
-                        <>
-                            <LoaderCircle
-                                className="size-4 animate-spin"
-                                aria-hidden="true"
-                            />
-                            Deleting account...
-                        </>
-                    ) : (
-                        <>
+                <DeleteConfirmationDialog
+                    title="Permanently delete your account?"
+                    description="Your profile, vehicles, modifications, saved AI advice and active sessions will be deleted. This cannot be undone."
+                    confirmLabel="Delete account"
+                    onConfirm={handleDeleteAccount}
+                    trigger={
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            className="h-auto min-h-11 w-full shrink-0 whitespace-normal py-3 sm:w-auto"
+                        >
                             <Trash2 className="size-4" aria-hidden="true" />
                             Delete account
-                        </>
-                    )}
-                </Button>
+                        </Button>
+                    }
+                />
             </div>
         </GlassPanel>
     );
