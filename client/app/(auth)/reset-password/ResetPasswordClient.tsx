@@ -17,6 +17,7 @@ const fields: Field<ResetPasswordInput>[] = [
         name: 'password',
         label: 'New password',
         type: 'password',
+        autoComplete: 'new-password',
         placeholder: '••••••••',
     },
 ];

@@ -1,6 +1,7 @@
 import {NextRequest, NextResponse} from 'next/server';
 import * as oidc from 'openid-client';
 
+import {googleErrorUrl, type GoogleIssue} from '@/lib/auth/google-feedback';
 import {getGoogleConfiguration} from '@/lib/auth/google';
 import {DEFAULT_AUTHENTICATED_PATH} from '@/lib/auth/navigation';
 import {
@@ -13,11 +14,10 @@ export const runtime = 'nodejs';
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(request: NextRequest) {
-    const loginUrl = new URL('/login', request.url);
     const cookieValue = request.cookies.get(GOOGLE_TRANSACTION_COOKIE)?.value;
 
-    const fail = () => {
-        const response = NextResponse.redirect(loginUrl);
+    const fail = (issue: GoogleIssue = 'failed') => {
+        const response = NextResponse.redirect(googleErrorUrl(request.url, issue));
 
         response.cookies.delete({
             name: GOOGLE_TRANSACTION_COOKIE,
@@ -27,12 +27,24 @@ export async function GET(request: NextRequest) {
         return response;
     };
 
-    if (!cookieValue || !API_URL) {
-        return fail();
+    if (!cookieValue) return fail('expired');
+    if (!API_URL) return fail('unavailable');
+
+    let transaction;
+    try {
+        transaction = decryptGoogleTransaction(cookieValue);
+    } catch {
+        return fail('expired');
+    }
+
+    if (
+        request.nextUrl.searchParams.get('error') === 'access_denied' &&
+        request.nextUrl.searchParams.get('state') === transaction.state
+    ) {
+        return fail('cancelled');
     }
 
     try {
-        const transaction = decryptGoogleTransaction(cookieValue);
         const configuration = await getGoogleConfiguration();
 
         const tokens = await oidc.authorizationCodeGrant(
@@ -66,6 +78,8 @@ export async function GET(request: NextRequest) {
                 status: backendResponse.status,
             });
 
+            if (backendResponse.status === 409) return fail('conflict');
+            if (backendResponse.status >= 500) return fail('unavailable');
             return fail();
         }
 

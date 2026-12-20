@@ -34,7 +34,7 @@ export const googleLoginService = async (idToken: string) => {
     const googleSub = payload.sub;
     const email = payload.email.toLowerCase();
 
-    let user = await User.findOne({googleSub});
+    let user = await User.findOne({googleSub}).select('+passwordHash');
 
     if (!user) {
         const existingEmailUser = await User.exists({email});

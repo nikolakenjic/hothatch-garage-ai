@@ -61,7 +61,7 @@ export const updateProfileService = async (
     const user = await User.findByIdAndUpdate(userId, operations, {
         returnDocument: 'after',
         runValidators: true,
-    }).select('-__v');
+    }).select('+passwordHash');
 
     if (!user) {
         throw new AppError('User not found', NOT_FOUND);
@@ -275,7 +275,7 @@ export const updateSettingsService = async (
             returnDocument: 'after',
             runValidators: true,
         },
-    ).select(' -__v');
+    ).select('+passwordHash');
 
     if (!user) {
         throw new AppError('User not found', NOT_FOUND);

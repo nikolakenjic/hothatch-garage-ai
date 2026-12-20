@@ -15,6 +15,7 @@ export const toUserResponse = (user: HydratedDocument<IUser>) => ({
     id: user._id.toString(),
     email: user.email,
     isEmailVerified: user.isEmailVerified,
+    canChangePassword: Boolean(user.passwordHash),
     username: user.username,
     displayName: user.displayName,
     bio: user.bio,

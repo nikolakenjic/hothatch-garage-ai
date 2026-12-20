@@ -65,7 +65,7 @@ export default function SettingsPage() {
                         </aside>
                     </div>
 
-                    <ChangePasswordForm />
+                    {user.canChangePassword ? <ChangePasswordForm /> : null}
 
                     <DangerZone />
                 </div>
