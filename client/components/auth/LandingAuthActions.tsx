@@ -50,7 +50,7 @@ export default function LandingAuthActions({
             </Button>
             <Button asChild variant="outline" size="lg">
                 <Link href={hasSession ? '/garage' : '/login'}>
-                    {hasSession ? 'Go to garage' : 'Open existing garage'}
+                    {hasSession ? 'Go to garage' : 'Sign in'}
                 </Link>
             </Button>
         </>
