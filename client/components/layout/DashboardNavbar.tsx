@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import {useRouter} from 'next/navigation';
 import {usePathname} from 'next/navigation';
 import {useTheme} from 'next-themes';
 import {
@@ -11,6 +10,7 @@ import {
     ChevronDown,
     LogOut,
     LayoutDashboard,
+    Monitor,
     Moon,
     Sun,
     UserRound,
@@ -25,11 +25,12 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {useAuth} from '@/context/AuthContext';
-import {APP_NAME} from '@/lib/constants';
+import type {AuthUser} from '@/types/auth';
+import BrandLink from './BrandLink';
 
 const navigationItems = [
     {
-        label: 'Home',
+        label: 'Dashboard',
         href: '/dashboard',
         icon: LayoutDashboard,
     },
@@ -45,11 +46,11 @@ const navigationItems = [
     },
 ];
 
-export default function DashboardNavbar() {
+export default function DashboardNavbar({initialUser}: {initialUser: AuthUser}) {
     const pathname = usePathname();
-    const router = useRouter();
     const {theme, setTheme} = useTheme();
-    const {user, logout} = useAuth();
+    const {user: currentUser, isLoading, logout} = useAuth();
+    const user = isLoading ? initialUser : currentUser;
 
     if (!user) {
         return null;
@@ -59,55 +60,9 @@ export default function DashboardNavbar() {
 
     return (
         <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-            <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-8">
-                <Link
-                    href="/dashboard"
-                    className="group inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                    <div className="flex size-9 items-center justify-center rounded-xl border border-border bg-muted/50 transition-colors group-hover:bg-muted">
-                        <Car className="size-4.5 text-foreground" aria-hidden="true" />
-                    </div>
-
-                    <span className="sr-only font-heading text-base font-bold tracking-tight text-foreground lg:not-sr-only">
-                        {APP_NAME}
-                    </span>
-                </Link>
-
-                <nav
-                    aria-label="Dashboard navigation"
-                    className="flex min-w-0 flex-1 items-center gap-0 sm:gap-1"
-                >
-                    {navigationItems.map((item) => {
-                        const Icon = item.icon;
-
-                        const isActive =
-                            item.href === '/garage'
-                                ? pathname === '/garage' ||
-                                  pathname.startsWith('/garage/')
-                                : pathname === item.href ||
-                                  pathname.startsWith(`${item.href}/`);
-
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                aria-current={isActive ? 'page' : undefined}
-                                className={[
-                                    'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                                    isActive
-                                        ? 'bg-primary/10 text-primary border border-primary/20'
-                                        : 'border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-                                ].join(' ')}
-                            >
-                                <Icon className="size-4" aria-hidden="true" />
-
-                                <span className="sr-only md:not-sr-only">
-                                    {item.label}
-                                </span>
-                            </Link>
-                        );
-                    })}
-                </nav>
+            <div className="page-container flex h-16 items-center justify-between gap-3 sm:gap-5">
+                <BrandLink href="/dashboard" />
+                <DashboardLinks pathname={pathname} className="hidden flex-1 md:flex" />
 
                 <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <ThemeMenu currentTheme={theme} setTheme={setTheme} />
@@ -147,12 +102,15 @@ export default function DashboardNavbar() {
 
                             <div className="my-1 h-px bg-border" />
 
-                            <DropdownMenuItem
-                                onClick={() => router.push('/settings')}
-                                className="gap-2"
-                            >
-                                <Settings className="size-4" aria-hidden="true" />
-                                Settings
+                            <DropdownMenuItem asChild>
+                                <Link
+                                    href="/settings"
+                                    aria-current={pathname === '/settings' ? 'page' : undefined}
+                                    className="gap-2"
+                                >
+                                    <Settings className="size-4" aria-hidden="true" />
+                                    Settings
+                                </Link>
                             </DropdownMenuItem>
 
                             <div className="my-1 h-px bg-border" />
@@ -168,7 +126,36 @@ export default function DashboardNavbar() {
                     </DropdownMenu>
                 </div>
             </div>
+            <div className="page-container pb-2 md:hidden">
+                <DashboardLinks pathname={pathname} className="grid grid-cols-3" />
+            </div>
         </header>
+    );
+}
+
+function DashboardLinks({pathname, className}: {pathname: string; className: string}) {
+    return (
+        <nav aria-label="Dashboard navigation" className={`min-w-0 gap-1 ${className}`}>
+            {navigationItems.map(({href, label, icon: Icon}) => {
+                const current = pathname === href
+                    ? 'page'
+                    : pathname.startsWith(`${href}/`)
+                      ? 'location'
+                      : undefined;
+
+                return (
+                    <Link
+                        key={href}
+                        href={href}
+                        aria-current={current}
+                        className="keyboard-focus flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-transparent px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current]:border-primary/25 aria-[current]:bg-primary/10 aria-[current]:text-primary sm:px-3 sm:text-sm"
+                    >
+                        <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
+                        {label}
+                    </Link>
+                );
+            })}
+        </nav>
     );
 }
 
@@ -192,7 +179,7 @@ function ThemeMenu({currentTheme, setTheme}: ThemeMenuProps) {
         {
             label: 'System',
             value: 'system',
-            icon: MonitorIcon,
+            icon: Monitor,
         },
     ];
 
@@ -231,24 +218,5 @@ function ThemeMenu({currentTheme, setTheme}: ThemeMenuProps) {
                 })}
             </DropdownMenuContent>
         </DropdownMenu>
-    );
-}
-
-function MonitorIcon({className}: {className?: string}) {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={className}
-        >
-            <rect width="20" height="14" x="2" y="3" rx="2" />
-            <line x1="8" x2="16" y1="21" y2="21" />
-            <line x1="12" x2="12" y1="17" y2="21" />
-        </svg>
     );
 }

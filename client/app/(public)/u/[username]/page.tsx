@@ -10,7 +10,7 @@ import PublicProfileHeader from './_components/PublicProfileHeader';
 import PublicProfileStats from './_components/PublicProfileStats';
 
 export const metadata: Metadata = {
-    title: 'Public profile | HotHatch Garage AI',
+    title: 'Public profile',
     description: 'View the profile and garage details this owner has chosen to share.',
 };
 
@@ -38,7 +38,7 @@ export default async function PublicProfilePage({params}: Props) {
     const {profile, stats, cars} = data;
 
     return (
-        <main id="main-content" className="page-shell">
+        <main id="main-content" tabIndex={-1} className="page-shell">
             <PageContainer className="space-y-8 py-8 md:py-10">
                 <PublicProfileHeader profile={profile} />
                 <PublicProfileStats stats={stats} />

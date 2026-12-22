@@ -4,7 +4,7 @@ import {ReactNode} from 'react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import {APP_NAME} from '@/lib/constants';
+import BrandLink from '@/components/layout/BrandLink';
 
 type Feature = {
     title: string;
@@ -54,16 +54,7 @@ export default function AuthLayout({
 
             <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
                 <header className="flex items-center justify-between">
-                    <Link
-                        href="/"
-                        className="inline-flex items-center gap-3 font-heading text-sm font-bold tracking-tight"
-                    >
-                        <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-black text-primary-foreground shadow-sm">
-                            HH
-                        </span>
-
-                        <span className="sr-only sm:not-sr-only">{APP_NAME}</span>
-                    </Link>
+                    <BrandLink />
 
                     <Button asChild variant="ghost" size="sm">
                         <Link href="/">
