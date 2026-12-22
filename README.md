@@ -431,7 +431,7 @@ V1 focuses on the core production application.
 
 Known limitations and future improvements:
 
-- Google OAuth is initially configured in Testing mode with authorized test users.
+- Google sign-in has been used by the owner. Access for a fresh Google account outside the configured test list still needs an end-to-end check.
 - Broader automated integration and end-to-end test coverage is planned.
 - Further observability, reliability improvements, and usability refinements are planned.
 - Additional functionality will be considered after the V1 feature freeze.

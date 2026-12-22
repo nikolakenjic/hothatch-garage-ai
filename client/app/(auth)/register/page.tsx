@@ -45,6 +45,7 @@ export default function RegisterPage() {
 
     return (
         <AuthLayout
+            usesAccountEmail
             hero={{
                 title: 'Your build deserves',
                 highlight: 'a better workspace.',

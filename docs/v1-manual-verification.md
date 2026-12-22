@@ -79,7 +79,7 @@ The 19 December 2026 review used `d475ce6` on `develop`, a local Next.js develop
 ## Checks remaining before release
 
 - Decide whether password changes must immediately end access on other devices. Repeat the agreed behavior for password changes and recovery with a disposable account.
-- Verify email delivery for account verification and password recovery, and Google sign-in beyond the configured test audience. The [email delivery limitation](v1-release.md#email-delivery-limitation-and-deferred-domain-setup) is still open.
+- Verify email delivery to an outside inbox and complete Google sign-in with an account outside the configured test list. The [V1-04 review](v1-release.md#v1-04-production-sign-in-review) records the public production checks and the conditional email notice.
 - Verify the browser feedback for provider errors and rate limits. The local simulation exercised the API and proxy. It did not force a live provider outage or exhaust a real account’s quota.
 - Confirm release configuration and repeat relevant guest, garage, account and AI checks on the deployed candidate. Use disposable data for destructive checks.
 

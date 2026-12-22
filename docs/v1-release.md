@@ -105,6 +105,18 @@ Email/password login requires a verified email. Consequently, unrestricted email
 
 Application and portfolio work can continue while this setup is deferred. Keep public onboarding readiness marked as incomplete, retain verification requirements, and verify delivery before advertising those flows as available to general users.
 
+## V1-04 production sign-in review
+
+On 22 December 2026, the existing production frontend returned 200 for the landing page, login and registration. A guest visiting the garage was redirected to login, and the current-user endpoint returned 401 for the guest. A refresh request without cookies also redirected to login.
+
+The Google start route returned 307 to Google and sent the callback `https://hothatch-garage-ai.vercel.app/api/auth/google/callback`. The requested scopes were `openid email profile`. This confirms the outgoing callback value. Google Cloud registration, consent for a fresh account and the successful return to the garage still need confirmation. [Google's audience guidance](https://support.google.com/cloud/answer/15549945?hl=en) describes an exception to the test-user restriction for these basic sign-in scopes. Check the project's audience, scopes and registered callback before deciding whether to change its publishing status.
+
+Keep the current demo scope until availability is confirmed. Existing verified accounts can sign in. New reviewers can explore the [live landing page](https://hothatch-garage-ai.vercel.app/). Offer an interactive garage walkthrough while general sign-up remains unverified.
+
+When building V1 with the restricted Resend sender, set `NEXT_PUBLIC_LIMITED_ACCOUNT_EMAIL=true` in Vercel for the relevant build environment. The registration, forgotten-password and resend forms then explain the delivery limit before submission. This flag only controls the message. After verifying a sender and delivery to an outside inbox, remove the flag or set it to `false` and rebuild. Next.js embeds the setting at build time. See [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables).
+
+Sign in with a Google account you control that is outside the configured test list and verify the redirect back to the dashboard. Reload the garage, then revisit it after the access token expires and check that the session restores without another sign-in. Sign out and confirm a direct garage visit returns to login. Repeat on the intended V1 deployment because its session handling differs from the existing production version.
+
 ## Hosting configuration
 
 | Service | Setting | Release target |
@@ -148,7 +160,7 @@ Review values in the hosting dashboards without copying secrets into issues, PRs
 - Leave `COOKIE_DOMAIN` unset or empty for the current same-origin Next.js proxy. It forwards backend authentication cookies to the frontend origin; setting a Render domain would prevent those cookies from being accepted on the Vercel origin.
 - Configure backend JWT secrets, Groq and Resend credentials, and the verified `EMAIL_FROM` sender in Render.
 - Configure the frontend Google client ID, client secret, and 64-character hexadecimal OAuth cookie secret. Use the same Google client ID in the backend.
-- Set `GOOGLE_REDIRECT_URI` to the production frontend origin plus `/api/auth/google/callback` and register that exact URI with Google. Confirm the intended OAuth audience; Testing mode only permits authorized test users.
+- Set `GOOGLE_REDIRECT_URI` to the production frontend origin plus `/api/auth/google/callback` and register that exact URI with Google. Check the intended Google OAuth audience and confirm sign-in with a fresh account. See the scope exception in the V1-04 review.
 
 ## Promotion and deployed verification
 
