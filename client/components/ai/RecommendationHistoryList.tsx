@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/badge';
 import {Bot, CalendarDays, CarFront} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
@@ -50,9 +51,9 @@ export default function RecommendationHistoryList({
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                                <Badge tone="primary">
                                     {recommendationLabels[recommendation.type]}
-                                </span>
+                                </Badge>
 
                                 {recommendation.car ? (
                                     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">

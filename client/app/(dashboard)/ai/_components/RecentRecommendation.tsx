@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/badge';
 import {History, Sparkles} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
@@ -47,9 +48,9 @@ export default function RecentRecommendation({
             ) : (
                 <div className="mt-8 rounded-xl border border-border-subtle bg-surface-muted/40 p-6">
                     <div className="flex items-center justify-between">
-                        <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                        <Badge tone="primary">
                             Car recommendation
-                        </span>
+                        </Badge>
 
                         <span className="caption">
                             {new Intl.DateTimeFormat('en-GB', {

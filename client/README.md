@@ -4,6 +4,8 @@ The Next.js App Router frontend provides the private dashboard, vehicle and modi
 
 See the [project README](../README.md) for backend setup, credentials, deployment, and the Git workflow.
 
+See the [design system guide](../docs/design-system.md) for theme values, component choices, and visual review.
+
 ## Local development
 
 Use Node.js `>=22 <25` and npm. Start the Express backend using the root setup guide; the example configuration uses port `3010`.
