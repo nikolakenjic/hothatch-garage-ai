@@ -41,7 +41,7 @@ export default function PasswordInput({
                     aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
                     disabled={props.disabled}
                     onClick={() => setVisible((current) => !current)}
-                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground keyboard-focus"
                 >
                     <Icon className="size-4" aria-hidden="true" />
                 </button>

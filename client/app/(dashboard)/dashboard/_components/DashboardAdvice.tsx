@@ -1,3 +1,4 @@
+import {Badge} from '@/components/ui/badge';
 import Link from 'next/link';
 import {ArrowRight, Sparkles} from 'lucide-react';
 
@@ -24,9 +25,9 @@ export default function DashboardAdvice({recommendation}: DashboardAdviceProps) 
                 </div>
                 {recommendation ? (
                     <div className="mt-5 space-y-4">
-                        <span className="inline-flex rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+                        <Badge tone="primary">
                             {recommendationLabels[recommendation.type]}
-                        </span>
+                        </Badge>
                         <RecommendationContent content={recommendation.content} />
                         <Link
                             href={historyHref}

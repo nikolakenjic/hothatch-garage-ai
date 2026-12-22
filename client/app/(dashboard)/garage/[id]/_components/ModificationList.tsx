@@ -3,6 +3,7 @@ import {CircleDollarSign, PackageOpen, Wrench} from 'lucide-react';
 import DeleteModificationButton from '@/app/(dashboard)/garage/_components/forms/DeleteModificationButton';
 import EditModificationButton from '@/app/(dashboard)/garage/_components/forms/EditModificationButton';
 import GlassPanel from '@/components/shared/GlassPanel';
+import {Badge, type BadgeTone} from '@/components/ui/badge';
 import {formatEuro} from '@/lib/currency';
 import type {ModificationSummary} from '@/lib/modification-summary';
 import {
@@ -17,11 +18,11 @@ type ModificationListProps = {
     summary: ModificationSummary;
 };
 
-const statusStyles: Record<ModificationStatus, string> = {
-    planned: 'border-primary/25 bg-primary/10 text-primary',
-    ordered: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
-    installed: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
-    removed: 'border-border bg-muted/50 text-muted-foreground',
+const statusTones: Record<ModificationStatus, BadgeTone> = {
+    planned: 'primary',
+    ordered: 'ordered',
+    installed: 'installed',
+    removed: 'neutral',
 };
 
 export default function ModificationList({
@@ -139,12 +140,12 @@ function ModificationCard({modification}: ModificationCardProps) {
                     <p className="break-words text-sm font-semibold text-foreground">
                         {modification.title}
                     </p>
-                    <span className="inline-flex rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    <Badge>
                         {modificationCategoryLabels[modification.category]}
-                    </span>
-                    <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[modification.status]}`}>
+                    </Badge>
+                    <Badge tone={statusTones[modification.status]}>
                         {modificationStatusLabels[modification.status]}
-                    </span>
+                    </Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
                     {modification.cost != null
