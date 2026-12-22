@@ -8,7 +8,7 @@ import LandingAuthActions from '@/components/auth/LandingAuthActions';
 import {APP_NAME} from '@/lib/constants';
 
 export const metadata: Metadata = {
-    title: 'HotHatch Garage AI | Your build, organized',
+    title: {absolute: `${APP_NAME} | Your build, organized`},
     description: 'Organize your hot hatch, track modifications and recorded costs, and save AI advice based on your car, budget, and goals.',
 };
 
@@ -62,7 +62,7 @@ export default async function HomePage() {
             <div className="relative">
                 <PublicSiteHeader hasSession={hasSession} />
 
-                <main id="main-content">
+                <main id="main-content" tabIndex={-1}>
                     <section className="page-container grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12 lg:py-20">
                         <div className="min-w-0">
                             <p className="eyebrow">For hot hatch enthusiasts</p>

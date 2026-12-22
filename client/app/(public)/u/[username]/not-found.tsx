@@ -6,7 +6,7 @@ import {Button} from '@/components/ui/button';
 
 export default function PublicProfileNotFound() {
     return (
-        <main id="main-content" className="page-shell">
+        <main id="main-content" tabIndex={-1} className="page-shell">
             <PageContainer className="flex min-h-[60vh] items-center justify-center py-12">
                 <div className="w-full max-w-lg text-center">
                     <UserRoundX className="mx-auto size-10 text-primary" aria-hidden="true" />

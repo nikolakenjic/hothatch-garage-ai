@@ -5,6 +5,7 @@ import './globals.css';
 import AppProviders from '@/components/providers/AppProviders';
 
 import {Toaster} from '@/components/ui/sonner';
+import {APP_NAME} from '@/lib/constants';
 
 const geist = Geist({
     variable: '--font-geist-sans',
@@ -17,7 +18,10 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-    title: 'HotHatch Garage AI',
+    title: {
+        default: APP_NAME,
+        template: `%s | ${APP_NAME}`,
+    },
     description: 'Your personal hot hatch companion',
 };
 
