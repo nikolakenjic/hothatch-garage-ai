@@ -3,7 +3,8 @@ import {CircleDollarSign, PackageOpen, Wrench} from 'lucide-react';
 import DeleteModificationButton from '@/app/(dashboard)/garage/_components/forms/DeleteModificationButton';
 import EditModificationButton from '@/app/(dashboard)/garage/_components/forms/EditModificationButton';
 import GlassPanel from '@/components/shared/GlassPanel';
-import {Badge, type BadgeTone} from '@/components/ui/badge';
+import ModificationStatusBadge from '@/components/shared/ModificationStatusBadge';
+import {Badge} from '@/components/ui/badge';
 import {formatEuro} from '@/lib/currency';
 import type {ModificationSummary} from '@/lib/modification-summary';
 import {
@@ -11,18 +12,11 @@ import {
     modificationStatuses,
     modificationStatusLabels,
 } from '@/lib/modification-options';
-import type {Modification, ModificationStatus} from '@/types/modification';
+import type {Modification} from '@/types/modification';
 
 type ModificationListProps = {
     modifications: Modification[];
     summary: ModificationSummary;
-};
-
-const statusTones: Record<ModificationStatus, BadgeTone> = {
-    planned: 'primary',
-    ordered: 'ordered',
-    installed: 'installed',
-    removed: 'neutral',
 };
 
 export default function ModificationList({
@@ -143,9 +137,7 @@ function ModificationCard({modification}: ModificationCardProps) {
                     <Badge>
                         {modificationCategoryLabels[modification.category]}
                     </Badge>
-                    <Badge tone={statusTones[modification.status]}>
-                        {modificationStatusLabels[modification.status]}
-                    </Badge>
+                    <ModificationStatusBadge status={modification.status} />
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
                     {modification.cost != null
