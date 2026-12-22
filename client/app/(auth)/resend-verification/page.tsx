@@ -40,6 +40,7 @@ export default function ResendVerificationPage() {
 
     return (
         <AuthLayout
+            usesAccountEmail
             hero={{
                 title: 'One more step.',
                 highlight: 'Verify your email.',

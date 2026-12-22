@@ -28,9 +28,18 @@ type AuthLayoutProps = {
     children: ReactNode;
     hero: HeroProps;
     card: CardProps;
+    usesAccountEmail?: boolean;
 };
 
-export default function AuthLayout({children, hero, card}: AuthLayoutProps) {
+export default function AuthLayout({
+    children,
+    hero,
+    card,
+    usesAccountEmail = false,
+}: AuthLayoutProps) {
+    const showEmailNotice =
+        usesAccountEmail && process.env.NEXT_PUBLIC_LIMITED_ACCOUNT_EMAIL === 'true';
+
     return (
         <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
             <div
@@ -120,6 +129,14 @@ export default function AuthLayout({children, hero, card}: AuthLayoutProps) {
 
                             <p className="body-text mt-3">{card.description}</p>
                         </div>
+
+                        {showEmailNotice ? (
+                            <p className="mb-5 rounded-xl border border-border bg-surface-muted/50 p-4 text-sm leading-6 text-foreground">
+                                Verification and password reset emails are
+                                limited to the demo inbox. If you already have
+                                a verified account, you can still sign in.
+                            </p>
+                        ) : null}
 
                         {children}
                     </GlassPanel>

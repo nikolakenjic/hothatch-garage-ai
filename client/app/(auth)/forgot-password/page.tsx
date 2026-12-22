@@ -40,6 +40,7 @@ export default function ForgotPasswordPage() {
 
     return (
         <AuthLayout
+            usesAccountEmail
             hero={{
                 title: 'Recover access.',
                 highlight: 'Get back to your garage.',
