@@ -20,6 +20,7 @@ export const toUserResponse = (user: HydratedDocument<IUser>) => ({
     displayName: user.displayName,
     bio: user.bio,
     avatarUrl: user.avatarUrl,
+    primaryCarId: user.primaryCarId?.toString() ?? null,
     preferences: {
         theme: user.preferences?.theme ?? 'system',
         emailNotifications: user.preferences?.emailNotifications ?? true,

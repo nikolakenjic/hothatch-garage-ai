@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {passwordPolicySchema} from '../../validations/common.validation';
+import {objectIdSchema, passwordPolicySchema} from '../../validations/common.validation';
 
 export const updateProfileSchema = z
     .object({
@@ -81,6 +81,11 @@ export const updateSettingsSchema = z
         },
     );
 
+export const updatePrimaryCarSchema = z.object({
+    carId: objectIdSchema.nullable(),
+});
+
+export type UpdatePrimaryCarInput = z.infer<typeof updatePrimaryCarSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;

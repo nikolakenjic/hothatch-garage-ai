@@ -7,7 +7,7 @@ import {ChevronLeft, ChevronRight, SearchX} from 'lucide-react';
 import {PageContainer} from '@/components/layout';
 import EmptyState from '@/components/states/EmptyState';
 import {Button} from '@/components/ui/button';
-import {getServerCookieHeader} from '@/lib/auth/server-auth';
+import {getServerAuthenticatedUser, getServerCookieHeader} from '@/lib/auth/server-auth';
 import {drivetrainTypes, fuelTypes, transmissionTypes} from '@/lib/validations/car';
 import CarService from '@/services/car.service';
 import type {GetCarsOptions} from '@/types/car';
@@ -60,7 +60,11 @@ export default async function GaragePage({searchParams}: GaragePageProps) {
             ? requestedPage
             : 1;
 
-    const [cookieHeader, cookieStore] = await Promise.all([getServerCookieHeader(), cookies()]);
+    const [user, cookieHeader, cookieStore] = await Promise.all([
+        getServerAuthenticatedUser(),
+        getServerCookieHeader(),
+        cookies(),
+    ]);
     const view = cookieStore.get('garage-view')?.value === 'list' ? 'list' : 'grid';
     const {cars, pagination} = await CarService.getCars(
         {...query, page: currentPage, limit: GARAGE_PAGE_SIZE, includeStats: true},
@@ -95,7 +99,7 @@ export default async function GaragePage({searchParams}: GaragePageProps) {
                                     {pagination.totalCars === 1 ? ' vehicle' : ' vehicles'}
                                 </p>
                             </div>
-                            <GarageResults cars={cars} />
+                            <GarageResults cars={cars} primaryCarId={user.primaryCarId ?? null} />
                             <p className="caption">Recorded cost includes planned modifications.</p>
                         </section>
                     ) : isEmptyGarage ? (

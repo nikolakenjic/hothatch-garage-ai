@@ -1,9 +1,13 @@
 'use client';
 
-import {createContext, useContext, useState, type ReactNode} from 'react';
+import {createContext, useContext, useState, useTransition, type ReactNode} from 'react';
+import {useRouter} from 'next/navigation';
 import {LayoutGrid, List} from 'lucide-react';
+import {toast} from 'sonner';
 
 import {Button} from '@/components/ui/button';
+import {getErrorMessage} from '@/lib/errors';
+import UserService from '@/services/user.service';
 import type {Car} from '@/types/car';
 
 import CarCard from './CarCard';
@@ -66,13 +70,36 @@ export default function GarageViewSwitch() {
     );
 }
 
-export function GarageResults({cars}: {cars: Car[]}) {
+export function GarageResults({cars, primaryCarId}: {cars: Car[]; primaryCarId: string | null}) {
     const {view} = useContext(GarageViewContext);
+    const router = useRouter();
+    const [isSaving, setIsSaving] = useState(false);
+    const [isRefreshing, startRefresh] = useTransition();
+
+    async function updatePrimaryCar(carId: string | null) {
+        setIsSaving(true);
+        try {
+            await UserService.updatePrimaryCar(carId);
+            toast.success(carId === null ? 'Primary vehicle cleared' : 'Primary vehicle updated');
+            startRefresh(() => router.refresh());
+        } catch (error) {
+            toast.error(getErrorMessage(error));
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
     return (
         <ul className={view === 'grid' ? 'dashboard-grid-3' : 'grid gap-3'}>
             {cars.map((car) => (
                 <li key={car._id} className="min-w-0">
-                    <CarCard car={car} view={view} />
+                    <CarCard
+                        car={car}
+                        view={view}
+                        isPrimary={car._id === primaryCarId}
+                        primarySelectionPending={isSaving || isRefreshing}
+                        onTogglePrimary={() => updatePrimaryCar(car._id === primaryCarId ? null : car._id)}
+                    />
                 </li>
             ))}
         </ul>

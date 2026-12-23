@@ -6,6 +6,7 @@ import {getPerCarModificationStats} from '../modification/modification.stats';
 import {Car} from './car.model';
 import {CreateCarInput, GetMyCarsQuery, UpdateCarInput} from './car.validation';
 import {AIRecommendation} from '../ai/ai.model';
+import {User} from '../auth/user.model';
 
 const escapeRegex = (value: string) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -138,6 +139,11 @@ export const deleteCarService = async (carId: string, userId: string) => {
             await AIRecommendation.deleteMany({car: car._id}, {session});
 
             await car.deleteOne({session});
+            await User.updateOne(
+                {_id: userId, primaryCarId: car._id},
+                {$set: {primaryCarId: null}},
+                {session},
+            );
         });
     } finally {
         await session.endSession();

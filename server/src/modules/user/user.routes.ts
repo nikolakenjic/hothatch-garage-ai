@@ -8,12 +8,14 @@ import {
     deleteAccount,
     getPublicProfile,
     getUserStats,
+    updatePrimaryCar,
     updateProfile,
     updateSettings,
 } from './user.controller';
 import {
     changePasswordSchema,
     publicProfileSchema,
+    updatePrimaryCarSchema,
     updateProfileSchema,
     updateSettingsSchema,
 } from './user.validation';
@@ -46,6 +48,13 @@ router.patch(
     protect,
     validate(updateSettingsSchema),
     updateSettings,
+);
+
+router.patch(
+    '/me/primary-car',
+    protect,
+    validate(updatePrimaryCarSchema),
+    updatePrimaryCar,
 );
 
 router.delete('/me', protect, deleteAccount);

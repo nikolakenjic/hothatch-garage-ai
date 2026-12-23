@@ -71,6 +71,10 @@ export default class UserService {
         return response.user;
     }
 
+    static async updatePrimaryCar(carId: string | null): Promise<void> {
+        await BaseService.update(`${this.ENDPOINT}/me/primary-car`, {carId});
+    }
+
     static async changePassword(data: ChangePasswordInput): Promise<void> {
         await BaseService.update(`${this.ENDPOINT}/me/password`, data);
     }
