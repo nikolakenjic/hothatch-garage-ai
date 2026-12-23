@@ -72,3 +72,28 @@ export const getModificationStatsForCars = async (
         },
     };
 };
+
+export type CarModificationStats = Pick<
+    ModificationStats,
+    'totalModifications' | 'totalRecordedCost' | 'recordedCostCount'
+>;
+
+export async function getPerCarModificationStats(
+    carIds: Types.ObjectId[],
+): Promise<Map<string, CarModificationStats>> {
+    if (carIds.length === 0) return new Map();
+
+    const rows = await Modification.aggregate<CarModificationStats & {_id: Types.ObjectId}>([
+        {$match: {car: {$in: carIds}}},
+        {
+            $group: {
+                _id: '$car',
+                totalModifications: {$sum: 1},
+                totalRecordedCost: {$sum: '$cost'},
+                recordedCostCount: {$sum: {$cond: [{$isNumber: '$cost'}, 1, 0]}},
+            },
+        },
+    ]);
+
+    return new Map(rows.map(({_id, ...stats}) => [_id.toString(), stats]));
+}

@@ -1,135 +1,92 @@
-import {ReactNode} from 'react';
 import Link from 'next/link';
-import {
-    ArrowRight,
-    CalendarDays,
-    CarFront,
-    Fuel,
-    Gauge,
-    Settings2,
-} from 'lucide-react';
+import {ArrowUpRight, CarFront} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
-import {Car} from '@/types/car';
+import {Badge} from '@/components/ui/badge';
+import {formatEuro} from '@/lib/currency';
+import {cn} from '@/lib/utils';
+import type {Car} from '@/types/car';
 
 import DeleteCarButton from './forms/DeleteCarButton';
+import type {GarageView} from './GarageViewSwitch';
 
-type CarCardProps = {
-    car: Car;
-    showDeleteAction?: boolean;
-};
-
-export default function CarCard({car, showDeleteAction = true}: CarCardProps) {
+export default function CarCard({car, view}: {car: Car; view: GarageView}) {
     const carName = `${car.brand} ${car.model}`;
+    const stats = car.modificationStats;
+    const isList = view === 'list';
+    const details = [
+        car.fuelType,
+        car.transmission,
+        car.drivetrain?.toUpperCase(),
+    ].filter(Boolean);
+    const metrics = [
+        {label: 'Power', value: car.horsepower != null ? `${car.horsepower} hp` : '—'},
+        {label: 'Mods', value: stats?.totalModifications ?? '—'},
+        {
+            label: 'Recorded cost',
+            value: stats && stats.recordedCostCount > 0 ? formatEuro(stats.totalRecordedCost) : '—',
+        },
+    ];
 
     return (
         <GlassPanel
             variant="solid"
             padding="none"
-            className="group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+            className={cn('flex h-full flex-col border-border-subtle', isList && 'md:flex-row md:items-stretch')}
         >
             <Link
                 href={`/garage/${car._id}`}
-                className="flex min-w-0 flex-1 flex-col p-4 sm:p-6 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/20"
-                aria-label={`View ${carName}`}
+                className={cn(
+                    'keyboard-focus group flex min-w-0 flex-1 flex-col rounded-2xl p-4 sm:p-5',
+                    isList && 'md:grid md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center md:gap-5',
+                )}
             >
-                <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                        <p className="eyebrow">Vehicle</p>
-
-                        <h2 className="card-title mt-3 [overflow-wrap:anywhere] transition-colors group-hover:text-primary">
-                            {carName}
-                        </h2>
-
-                        {car.nickname ? (
-                            <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                                {car.nickname}
-                            </p>
-                        ) : null}
-                    </div>
-
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <CarFront className="size-5" aria-hidden="true" />
-                    </div>
+                <div
+                    className={cn(
+                        'relative flex h-24 items-center justify-center overflow-hidden rounded-xl border border-primary/15 bg-linear-to-br from-primary/15 to-surface-muted text-primary',
+                        isList && 'h-16 md:h-18',
+                    )}
+                >
+                    <CarFront className={isList ? 'size-7' : 'size-10'} aria-hidden="true" />
+                    {!isList ? <Badge className="absolute top-2.5 right-2.5">{car.year}</Badge> : null}
                 </div>
 
-                <dl className="mt-6 grid grid-cols-2 gap-3">
-                    <VehicleDetail
-                        icon={
-                            <CalendarDays
-                                className="size-4"
-                                aria-hidden="true"
-                            />
-                        }
-                        label="Model year"
-                        value={car.year}
-                    />
+                <div className={cn('mt-4 min-w-0', isList && 'md:mt-0')}>
+                    <h3 className="card-title [overflow-wrap:anywhere] group-hover:text-primary">{carName}</h3>
+                    {car.nickname ? (
+                        <p className="mt-1 text-sm font-medium [overflow-wrap:anywhere]">{car.nickname}</p>
+                    ) : null}
+                    <p className="caption mt-0.5 [overflow-wrap:anywhere]">
+                        {(isList ? [car.year, ...details] : details).join(' · ') || 'Specifications not added'}
+                    </p>
+                </div>
 
-                    <VehicleDetail
-                        icon={<Fuel className="size-4" aria-hidden="true" />}
-                        label="Fuel"
-                        value={car.fuelType ?? 'Not added'}
-                    />
-
-                    <VehicleDetail
-                        icon={<Gauge className="size-4" aria-hidden="true" />}
-                        label="Power"
-                        value={
-                            car.horsepower != null
-                                ? `${car.horsepower} hp`
-                                : 'Not added'
-                        }
-                    />
-
-                    <VehicleDetail
-                        icon={
-                            <Settings2 className="size-4" aria-hidden="true" />
-                        }
-                        label="Transmission"
-                        value={car.transmission ?? 'Not added'}
-                    />
+                <dl className={cn(
+                    'mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.25fr)] gap-2 border-t border-border-subtle pt-3',
+                    isList && 'md:mt-0 md:border-t-0 md:border-l md:pt-0 md:pl-4',
+                )}>
+                    {metrics.map(({label, value}) => (
+                        <div key={label} className="min-w-0">
+                            <dt className="caption leading-tight">{label}</dt>
+                            <dd className="mt-1 text-sm font-semibold tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+                        </div>
+                    ))}
                 </dl>
 
-                <div className="mt-auto flex items-center justify-between border-t border-border-subtle pt-5">
-                    <span className="text-sm font-medium text-primary">
-                        Open vehicle
-                    </span>
-
-                    <ArrowRight
-                        className="size-4 text-primary transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                    />
-                </div>
+                <span className={cn(
+                    'mt-4 flex items-center justify-between gap-2 text-sm font-semibold text-primary',
+                    isList && 'md:mt-0 md:justify-center',
+                )}>
+                    <span className={isList ? 'md:sr-only' : undefined}>Open vehicle</span>
+                    <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                </span>
             </Link>
-
-            {showDeleteAction ? (
-                <div className="flex items-center justify-between border-t border-border-subtle bg-surface-muted/40 px-6 py-3">
-                    <span className="caption">Garage vehicle</span>
-
-                    <DeleteCarButton carId={car._id} carName={carName + ' (' + car.year + ')'} />
-                </div>
-            ) : null}
+            <div className={cn(
+                'flex justify-end border-t border-border-subtle px-3 py-1.5',
+                isList && 'md:items-center md:border-t-0 md:border-l',
+            )}>
+                <DeleteCarButton carId={car._id} carName={`${carName} (${car.year})`} />
+            </div>
         </GlassPanel>
-    );
-}
-
-type VehicleDetailProps = {
-    icon: ReactNode;
-    label: string;
-    value: string | number;
-};
-
-function VehicleDetail({icon, label, value}: VehicleDetailProps) {
-    return (
-        <div className="min-w-0 rounded-xl bg-surface-muted p-3">
-            <dt className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-                {icon}
-                <span className="caption">{label}</span>
-            </dt>
-
-            <dd className="mt-2 truncate text-sm font-semibold capitalize text-foreground">
-                {value}
-            </dd>
-        </div>
     );
 }
