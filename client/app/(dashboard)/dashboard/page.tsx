@@ -8,6 +8,7 @@ import GlassPanel from '@/components/shared/GlassPanel';
 import EmptyState from '@/components/states/EmptyState';
 import {Button} from '@/components/ui/button';
 import {getServerAuthenticatedUser, getServerCookieHeader} from '@/lib/auth/server-auth';
+import {isNotFoundError} from '@/lib/errors';
 import AiService from '@/services/ai.service';
 import CarService from '@/services/car.service';
 import ModificationService from '@/services/modification.service';
@@ -32,6 +33,15 @@ export default async function DashboardPage() {
         AiService.getRecommendations({page: 1, limit: 1}, requestConfig),
     ]);
 
+    const primaryCarId = user.primaryCarId;
+    const primaryCar = primaryCarId
+        ? carsPage.cars.find((car) => car._id === primaryCarId) ??
+          await CarService.getCarById(primaryCarId, requestConfig).catch((error: unknown) => {
+              if (isNotFoundError(error)) return null;
+              throw error;
+          })
+        : null;
+    const recentCars = carsPage.cars.filter((car) => car._id !== primaryCar?._id);
     const carsCount = carsPage.pagination.totalCars;
     const accountName = user.displayName || user.username || user.email.split('@')[0];
 
@@ -73,7 +83,7 @@ export default async function DashboardPage() {
                             action={<AddCarSection />}
                         />
                     ) : (
-                        <DashboardVehicles cars={carsPage.cars} />
+                        <DashboardVehicles cars={recentCars} primaryCar={primaryCar} />
                     )}
                     <DashboardBuildProgress summary={summary} />
                 </div>

@@ -25,6 +25,7 @@ export interface IUser {
     displayName?: string;
     bio?: string;
     avatarUrl?: string;
+    primaryCarId?: mongoose.Types.ObjectId | null;
     preferences?: IUserPreferences;
     privacy?: IUserPrivacy;
     createdAt: Date;
@@ -90,6 +91,10 @@ const userSchema = new Schema<IUser>(
         },
         avatarUrl: {
             type: String,
+        },
+        primaryCarId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Car',
         },
         preferences: {
             theme: {

@@ -15,6 +15,7 @@ export type User = {
     email: string;
     isEmailVerified: boolean;
     canChangePassword: boolean;
+    primaryCarId?: string | null;
     username?: string;
     displayName?: string;
     bio?: string;

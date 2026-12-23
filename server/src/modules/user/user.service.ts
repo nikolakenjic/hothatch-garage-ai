@@ -11,6 +11,7 @@ import {BCRYPT_SALT_ROUNDS} from '../../constants/auth.constants';
 import {NOT_FOUND, UNAUTHORIZED, CONFLICT} from '../../constants/http';
 import type {
     ChangePasswordInput,
+    UpdatePrimaryCarInput,
     UpdateProfileInput,
     UpdateSettingsInput,
 } from './user.validation';
@@ -243,6 +244,44 @@ export const getPublicProfileService = async (username: string) => {
             createdAt: car.createdAt,
         })),
     };
+};
+
+export const updatePrimaryCarService = async (
+    userId: string,
+    {carId}: UpdatePrimaryCarInput,
+) => {
+    const session = await mongoose.startSession();
+
+    try {
+        return await session.withTransaction(async () => {
+            if (carId !== null) {
+                // Write to the owned car so a concurrent deletion must retry one transaction.
+                const car = await Car.findOneAndUpdate(
+                    {_id: carId, user: userId},
+                    {$inc: {__v: 1}},
+                    {session, timestamps: false},
+                ).select('_id');
+
+                if (!car) {
+                    throw new AppError('Car not found', NOT_FOUND);
+                }
+            }
+
+            const user = await User.findByIdAndUpdate(
+                userId,
+                {$set: {primaryCarId: carId}},
+                {session, returnDocument: 'after'},
+            ).select('primaryCarId');
+
+            if (!user) {
+                throw new AppError('User not found', NOT_FOUND);
+            }
+
+            return user.primaryCarId?.toString() ?? null;
+        });
+    } finally {
+        await session.endSession();
+    }
 };
 
 export const updateSettingsService = async (

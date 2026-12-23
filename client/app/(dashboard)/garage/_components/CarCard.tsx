@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import {ArrowUpRight, CarFront} from 'lucide-react';
+import {ArrowUpRight, CarFront, Star} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Badge} from '@/components/ui/badge';
+import {Button} from '@/components/ui/button';
 import {formatEuro} from '@/lib/currency';
 import {cn} from '@/lib/utils';
 import type {Car} from '@/types/car';
@@ -10,7 +11,13 @@ import type {Car} from '@/types/car';
 import DeleteCarButton from './forms/DeleteCarButton';
 import type {GarageView} from './GarageViewSwitch';
 
-export default function CarCard({car, view}: {car: Car; view: GarageView}) {
+export default function CarCard({car, view, isPrimary, primarySelectionPending, onTogglePrimary}: {
+    car: Car;
+    view: GarageView;
+    isPrimary: boolean;
+    primarySelectionPending: boolean;
+    onTogglePrimary: () => void;
+}) {
     const carName = `${car.brand} ${car.model}`;
     const stats = car.modificationStats;
     const isList = view === 'list';
@@ -32,7 +39,11 @@ export default function CarCard({car, view}: {car: Car; view: GarageView}) {
         <GlassPanel
             variant="solid"
             padding="none"
-            className={cn('flex h-full flex-col border-border-subtle', isList && 'md:flex-row md:items-stretch')}
+            className={cn(
+                'flex h-full flex-col border-border-subtle',
+                isList && 'md:flex-row md:items-stretch',
+                isPrimary && 'border-primary/40',
+            )}
         >
             <Link
                 href={`/garage/${car._id}`}
@@ -82,9 +93,23 @@ export default function CarCard({car, view}: {car: Car; view: GarageView}) {
                 </span>
             </Link>
             <div className={cn(
-                'flex justify-end border-t border-border-subtle px-3 py-1.5',
-                isList && 'md:items-center md:border-t-0 md:border-l',
+                'flex flex-wrap justify-between gap-1 border-t border-border-subtle px-3 py-1.5',
+                isList && 'md:flex-col md:items-stretch md:justify-center md:border-t-0 md:border-l',
             )}>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className={cn('h-11 gap-2 sm:h-9', isPrimary ? 'text-primary' : 'text-muted-foreground')}
+                    aria-label={`Set primary vehicle: ${carName} (${car.year})`}
+                    aria-pressed={isPrimary}
+                    title={isPrimary ? 'Clear primary vehicle' : 'Set as primary vehicle'}
+                    disabled={primarySelectionPending}
+                    onClick={onTogglePrimary}
+                >
+                    <Star className={cn('size-4', isPrimary && 'fill-current')} aria-hidden="true" />
+                    {isPrimary ? 'Primary' : 'Set primary'}
+                </Button>
                 <DeleteCarButton carId={car._id} carName={`${carName} (${car.year})`} />
             </div>
         </GlassPanel>
