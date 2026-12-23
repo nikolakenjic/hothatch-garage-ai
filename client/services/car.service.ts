@@ -38,6 +38,11 @@ export default class CarService {
         if (options.page !== undefined) params.set('page', String(options.page));
         if (options.limit !== undefined) params.set('limit', String(options.limit));
         if (options.search) params.set('search', options.search);
+        if (options.fuelType) params.set('fuelType', options.fuelType);
+        if (options.transmission) params.set('transmission', options.transmission);
+        if (options.drivetrain) params.set('drivetrain', options.drivetrain);
+        if (options.sort) params.set('sort', options.sort);
+        if (options.includeStats) params.set('includeStats', 'true');
         const query = params.toString();
 
         const response = await BaseService.get<CarsResponse>(

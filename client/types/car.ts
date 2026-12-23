@@ -2,6 +2,14 @@ export type FuelType = 'petrol' | 'diesel' | 'hybrid' | 'electric';
 export type Transmission = 'manual' | 'automatic';
 export type Drivetrain = 'fwd' | 'rwd' | 'awd';
 
+export type GarageSort = 'recent' | 'oldest' | 'year-desc' | 'year-asc';
+
+export type CarModificationStats = {
+    totalModifications: number;
+    totalRecordedCost: number;
+    recordedCostCount: number;
+};
+
 export type Car = {
     _id: string;
     user: string;
@@ -14,6 +22,7 @@ export type Car = {
     torque?: number;
     transmission?: Transmission;
     drivetrain?: Drivetrain;
+    modificationStats?: CarModificationStats;
     createdAt: string;
     updatedAt: string;
 };
@@ -46,6 +55,11 @@ export type GetCarsOptions = {
     page?: number;
     limit?: number;
     search?: string;
+    fuelType?: FuelType;
+    transmission?: Transmission;
+    drivetrain?: Drivetrain;
+    sort?: GarageSort;
+    includeStats?: boolean;
 };
 
 export type CarsPage = {
