@@ -1,6 +1,8 @@
 import type {AxiosRequestConfig} from 'axios';
 
 import BaseService from '@/lib/api/base.service';
+import api from '@/lib/axios';
+import {vehiclePhotoPath} from '@/lib/cars/photo';
 import type {Car, CarsPage, CreateCarInput, GetCarsOptions, UpdateCarInput} from '@/types/car';
 
 type CarsResponse = {
@@ -90,6 +92,16 @@ export default class CarService {
         );
 
         return response.data.car;
+    }
+
+    static async uploadPhoto(carId: string, file: File): Promise<void> {
+        await api.put(vehiclePhotoPath(carId), file, {
+            headers: {'Content-Type': file.type},
+        });
+    }
+
+    static async removePhoto(carId: string): Promise<void> {
+        await BaseService.remove(vehiclePhotoPath(carId));
     }
 
     static async deleteCar(

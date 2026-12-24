@@ -10,6 +10,12 @@ export type CarModificationStats = {
     recordedCostCount: number;
 };
 
+export type CarPhotoMetadata = {
+    width: number;
+    height: number;
+    updatedAt: string;
+};
+
 export type Car = {
     _id: string;
     user: string;
@@ -23,6 +29,7 @@ export type Car = {
     transmission?: Transmission;
     drivetrain?: Drivetrain;
     modificationStats?: CarModificationStats;
+    photo?: CarPhotoMetadata;
     createdAt: string;
     updatedAt: string;
 };

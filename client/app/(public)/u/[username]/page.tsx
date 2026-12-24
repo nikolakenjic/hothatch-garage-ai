@@ -42,7 +42,7 @@ export default async function PublicProfilePage({params}: Props) {
             <PageContainer className="space-y-8 py-8 md:py-10">
                 <PublicProfileHeader profile={profile} />
                 <PublicProfileStats stats={stats} />
-                <PublicGarage publicGarage={profile.publicGarage} cars={cars} />
+                <PublicGarage username={profile.username} publicGarage={profile.publicGarage} cars={cars} />
             </PageContainer>
         </main>
     );

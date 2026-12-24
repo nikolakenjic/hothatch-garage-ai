@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
+import VehiclePhoto from '@/components/shared/VehiclePhoto';
 import {Button} from '@/components/ui/button';
 import {formatEuro} from '@/lib/currency';
+import {ownedVehiclePhotoUrl} from '@/lib/cars/photo';
 import {Car} from '@/types/car';
 import {Modification} from '@/types/modification';
 
@@ -135,6 +137,17 @@ export default function CarHeader({
                     </div>
                 </div>
             </div>
+
+            {car.photo ? (
+                <div className="border-b border-border bg-background/50 px-6 py-4 md:px-8">
+                    <VehiclePhoto
+                        src={ownedVehiclePhotoUrl(car)}
+                        alt={`Photo of ${car.brand} ${car.model}`}
+                        className="aspect-video max-h-80 w-full"
+                        imageClassName="object-contain"
+                    />
+                </div>
+            ) : null}
 
             <div className="grid gap-px bg-border lg:grid-cols-[1fr_1.15fr]">
                 <section className="bg-background/50 p-6 md:p-8">

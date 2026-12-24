@@ -1,3 +1,5 @@
+import type {CarPhotoMetadata} from './car';
+
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 export type UserPreferences = {
@@ -71,6 +73,7 @@ export type PublicCar = {
     torque?: number;
     transmission?: string;
     drivetrain?: string;
+    photo?: CarPhotoMetadata;
     createdAt: string;
 };
 

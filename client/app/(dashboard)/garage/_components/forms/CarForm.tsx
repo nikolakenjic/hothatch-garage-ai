@@ -1,6 +1,6 @@
 'use client';
 
-import {useId, type ReactNode} from 'react';
+import {useId, useState, type ReactNode} from 'react';
 import {Controller, useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {toast} from 'sonner';
@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {ownedVehiclePhotoUrl} from '@/lib/cars/photo';
 import {getErrorMessage} from '@/lib/errors';
 import {
     carFormSchema,
@@ -24,6 +25,8 @@ import {
     type CarFormValues,
 } from '@/lib/validations/car';
 import type {Car} from '@/types/car';
+
+import CarPhotoField, {type PhotoChange} from './CarPhotoField';
 
 const selectFields = [
     {
@@ -64,7 +67,7 @@ const inputClassName = 'h-11 border-border-subtle bg-background/70 px-3.5';
 
 type CarFormProps = {
     car?: Car;
-    onSubmit: (data: CarFormValues) => Promise<void>;
+    onSubmit: (data: CarFormValues, photo: PhotoChange, detailsChanged: boolean) => Promise<void>;
     onSuccess?: () => void;
     onSavingChange?: (isSaving: boolean) => void;
     submitLabel: string;
@@ -80,12 +83,13 @@ export default function CarForm({
     pendingLabel,
 }: CarFormProps) {
     const formId = useId();
+    const [photoChange, setPhotoChange] = useState<PhotoChange>();
     const {
         register,
         control,
         handleSubmit,
         reset,
-        formState: {errors, isSubmitting},
+        formState: {errors, isDirty, isSubmitting},
     } = useForm<CarFormInput, unknown, CarFormValues>({
         resolver: zodResolver(carFormSchema),
         defaultValues: getCarFormDefaults(car),
@@ -100,8 +104,9 @@ export default function CarForm({
     const save = async (data: CarFormValues) => {
         onSavingChange?.(true);
         try {
-            await onSubmit(data);
+            await onSubmit(data, photoChange, isDirty);
             reset(getCarFormDefaults(car ? data : undefined));
+            setPhotoChange(undefined);
             onSuccess?.();
         } catch (error) {
             toast.error(getErrorMessage(error));
@@ -185,6 +190,13 @@ export default function CarForm({
                 </div>
             </fieldset>
 
+            <CarPhotoField
+                existingPhoto={ownedVehiclePhotoUrl(car)}
+                change={photoChange}
+                disabled={isSubmitting}
+                onChange={setPhotoChange}
+            />
+
             <fieldset disabled={isSubmitting} className="space-y-4 border-t border-border-subtle pt-4">
                 <legend className="px-1 text-sm font-semibold text-foreground">
                     Specifications (optional)
@@ -264,7 +276,7 @@ export default function CarForm({
                 disabled={isSubmitting}
                 className="w-full font-semibold"
             >
-                {isSubmitting ? pendingLabel : submitLabel}
+                {isSubmitting ? (typeof photoChange === 'object' ? 'Saving vehicle and photo…' : pendingLabel) : submitLabel}
             </Button>
         </form>
     );

@@ -1,12 +1,15 @@
 import GlassPanel from '@/components/shared/GlassPanel';
+import VehiclePhoto from '@/components/shared/VehiclePhoto';
+import {publicVehiclePhotoUrl} from '@/lib/cars/photo';
 import {PublicCar} from '@/types/user';
 
 type PublicGarageProps = {
+    username: string;
     publicGarage: boolean;
     cars: PublicCar[];
 };
 
-export default function PublicGarage({publicGarage, cars}: PublicGarageProps) {
+export default function PublicGarage({username, publicGarage, cars}: PublicGarageProps) {
     if (!publicGarage) {
         return (
             <GlassPanel>
@@ -37,6 +40,10 @@ export default function PublicGarage({publicGarage, cars}: PublicGarageProps) {
                         key={car.id}
                         className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted p-4 sm:p-5"
                     >
+                        <VehiclePhoto
+                            src={publicVehiclePhotoUrl(username, car.id, car.photo)}
+                            className="mb-4 aspect-[16/9]"
+                        />
                         <h3 className="card-title [overflow-wrap:anywhere]">
                             {car.brand} {car.model}
                         </h3>
