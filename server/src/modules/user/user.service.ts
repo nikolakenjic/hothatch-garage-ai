@@ -3,6 +3,7 @@ import {AppError} from '../../utils/AppError';
 import {User} from '../auth/user.model';
 import bcrypt from 'bcryptjs';
 import {Car} from '../car/car.model';
+import {CarPhoto} from '../car/car-photo.model';
 import {Modification} from '../modification/modification.model';
 import {getModificationStatsForCars} from '../modification/modification.stats';
 import {AIRecommendation} from '../ai/ai.model';
@@ -154,6 +155,7 @@ export const deleteAccountService = async (userId: string) => {
             await Session.deleteMany({user: userId}, {session});
 
             await Car.deleteMany({user: userId}, {session});
+            await CarPhoto.deleteMany({_id: {$in: carIds}}, {session});
 
             await User.deleteOne({_id: userId}, {session});
         });
@@ -211,7 +213,7 @@ export const getPublicProfileService = async (username: string) => {
 
     const cars = await Car.find({user: user._id})
         .select(
-            'brand model year nickname fuelType horsepower torque transmission drivetrain createdAt',
+            'brand model year nickname fuelType horsepower torque transmission drivetrain createdAt photo',
         )
         .sort({createdAt: -1})
         .lean();
@@ -241,6 +243,7 @@ export const getPublicProfileService = async (username: string) => {
             torque: car.torque,
             transmission: car.transmission,
             drivetrain: car.drivetrain,
+            photo: car.photo,
             createdAt: car.createdAt,
         })),
     };

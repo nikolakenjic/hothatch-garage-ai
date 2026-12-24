@@ -326,6 +326,17 @@ Google browser authentication begins through the Next.js route `/api/auth/google
 
 The backend provides authenticated CRUD APIs for vehicles and their modifications under `/cars` and `/modifications`.
 
+#### Vehicle photos
+
+| Method | Endpoint | Access |
+| ------ | -------- | ------ |
+| PUT | `/cars/:id/photo` | Owner can upload or replace the vehicle photo |
+| GET | `/cars/:id/photo` | Owner can download the photo |
+| DELETE | `/cars/:id/photo` | Owner can remove the photo |
+| GET | `/users/:username/cars/:id/photo` | Available while the profile and garage are public |
+
+Send the image as the raw request body with `Content-Type: image/jpeg`, `image/png`, or `image/webp`. The API accepts one static image up to 4 MB (4,000,000 bytes) and 24 megapixels. The server stores a WebP up to 1600 pixels on the longest edge in MongoDB, with image metadata such as EXIF and GPS removed. Vehicle responses include optional `photo` metadata with the dimensions and last update time.
+
 Resources are associated with their owners, and protected operations enforce ownership checks.
 
 ### AI Garage Advisor

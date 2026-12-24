@@ -3,6 +3,7 @@ import {NOT_FOUND} from '../../constants/http';
 import {AppError} from '../../utils/AppError';
 import {Modification} from '../modification/modification.model';
 import {getPerCarModificationStats} from '../modification/modification.stats';
+import {CarPhoto} from './car-photo.model';
 import {Car} from './car.model';
 import {CreateCarInput, GetMyCarsQuery, UpdateCarInput} from './car.validation';
 import {AIRecommendation} from '../ai/ai.model';
@@ -139,6 +140,7 @@ export const deleteCarService = async (carId: string, userId: string) => {
             await AIRecommendation.deleteMany({car: car._id}, {session});
 
             await car.deleteOne({session});
+            await CarPhoto.deleteOne({_id: car._id}, {session});
             await User.updateOne(
                 {_id: userId, primaryCarId: car._id},
                 {$set: {primaryCarId: null}},

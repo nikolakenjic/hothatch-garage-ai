@@ -20,6 +20,8 @@ import {
     updateSettingsSchema,
 } from './user.validation';
 import {validate} from '../../middlewares/validate';
+import {getPublicVehiclePhoto} from '../car/car-photo.controller';
+import {carIdParamsSchema} from '../car/car.validation';
 
 const router = Router();
 
@@ -60,6 +62,12 @@ router.patch(
 router.delete('/me', protect, deleteAccount);
 
 router.get('/me/stats', protect, getUserStats);
+
+router.get(
+    '/:username/cars/:id/photo',
+    validate(publicProfileSchema.extend(carIdParamsSchema.shape), 'params'),
+    getPublicVehiclePhoto,
+);
 
 router.get(
     '/:username',
