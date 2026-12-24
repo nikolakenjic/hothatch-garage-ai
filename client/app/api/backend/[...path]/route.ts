@@ -28,7 +28,8 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
     const [root] = path;
     const backendPath = path.join('/');
 
-    const isAllowedModule = ALLOWED_PREFIXES.has(root ?? '');
+    const isPhotoUpload = request.method === 'PUT' && root === 'cars' && path.length === 3 && path[2] === 'photo';
+    const isAllowedModule = request.method === 'PUT' ? isPhotoUpload : ALLOWED_PREFIXES.has(root ?? '');
 
     const isAllowedAuthRequest =
         request.method === 'POST' && ALLOWED_AUTH_PATHS.has(backendPath);
@@ -47,6 +48,10 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
 
     const hasBody = !['GET', 'HEAD'].includes(request.method);
 
+    const contentEncoding = isPhotoUpload ? request.headers.get('content-encoding') : null;
+    const requestBody = isPhotoUpload
+        ? {body: request.body, duplex: 'half' as const}
+        : {body: hasBody ? await request.text() : undefined};
     const backendResponse = await fetch(targetUrl, {
         method: request.method,
         headers: {
@@ -54,13 +59,14 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
             ...(request.headers.get('content-type') && {
                 'Content-Type': request.headers.get('content-type')!,
             }),
+            ...(contentEncoding && {'Content-Encoding': contentEncoding}),
         },
-        body: hasBody ? await request.text() : undefined,
+        ...requestBody,
     });
 
     const hasResponseBody = ![204, 205, 304].includes(backendResponse.status);
 
-    const responseBody = hasResponseBody ? await backendResponse.text() : null;
+    const responseBody = hasResponseBody ? backendResponse.body : null;
 
     const response = new NextResponse(responseBody, {
         status: backendResponse.status,
@@ -71,10 +77,9 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
         response.headers.set('Content-Type', contentType);
     }
 
-    const retryAfter = backendResponse.headers.get('retry-after');
-
-    if (retryAfter) {
-        response.headers.set('Retry-After', retryAfter);
+    for (const header of ['Cache-Control', 'Retry-After', 'X-Content-Type-Options']) {
+        const value = backendResponse.headers.get(header);
+        if (value) response.headers.set(header, value);
     }
 
     const setCookies = backendResponse.headers.getSetCookie();
@@ -88,5 +93,6 @@ async function proxyRequest(request: NextRequest, context: RouteContext) {
 
 export const GET = proxyRequest;
 export const POST = proxyRequest;
+export const PUT = proxyRequest;
 export const PATCH = proxyRequest;
 export const DELETE = proxyRequest;

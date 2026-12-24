@@ -1,10 +1,12 @@
 import Link from 'next/link';
-import {ArrowUpRight, CarFront, Star} from 'lucide-react';
+import {ArrowUpRight, Star} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
+import VehiclePhoto from '@/components/shared/VehiclePhoto';
 import {Badge} from '@/components/ui/badge';
 import {Button} from '@/components/ui/button';
 import {formatEuro} from '@/lib/currency';
+import {ownedVehiclePhotoUrl} from '@/lib/cars/photo';
 import {cn} from '@/lib/utils';
 import type {Car} from '@/types/car';
 
@@ -52,15 +54,13 @@ export default function CarCard({car, view, isPrimary, primarySelectionPending, 
                     isList && 'md:grid md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center md:gap-5',
                 )}
             >
-                <div
-                    className={cn(
-                        'relative flex h-24 items-center justify-center overflow-hidden rounded-xl border border-primary/15 bg-linear-to-br from-primary/15 to-surface-muted text-primary',
-                        isList && 'h-16 md:h-18',
-                    )}
+                <VehiclePhoto
+                    src={ownedVehiclePhotoUrl(car)}
+                    className={isList ? 'h-24 md:h-18' : 'aspect-[16/9]'}
+                    iconClassName={isList ? 'size-7' : 'size-10'}
                 >
-                    <CarFront className={isList ? 'size-7' : 'size-10'} aria-hidden="true" />
                     {!isList ? <Badge className="absolute top-2.5 right-2.5">{car.year}</Badge> : null}
-                </div>
+                </VehiclePhoto>
 
                 <div className={cn('mt-4 min-w-0', isList && 'md:mt-0')}>
                     <h3 className="card-title [overflow-wrap:anywhere] group-hover:text-primary">{carName}</h3>
