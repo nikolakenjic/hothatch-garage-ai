@@ -8,24 +8,31 @@ export type ModificationSummary = {
     costByStatus: Record<ModificationStatus, number>;
 };
 
+export type VehicleModificationSummary = ModificationSummary & {
+    recordedCostCountsByStatus: Record<ModificationStatus, number>;
+};
+
 export function summarizeModifications(
     modifications: readonly Pick<Modification, 'status' | 'cost'>[],
-): ModificationSummary {
-    const summary: ModificationSummary = {
+): VehicleModificationSummary {
+    const summary: VehicleModificationSummary = {
         totalModifications: modifications.length,
         totalRecordedCost: 0,
         recordedCostCount: 0,
         countsByStatus: {planned: 0, ordered: 0, installed: 0, removed: 0},
         costByStatus: {planned: 0, ordered: 0, installed: 0, removed: 0},
+        recordedCostCountsByStatus: {planned: 0, ordered: 0, installed: 0, removed: 0},
     };
 
     for (const modification of modifications) {
-        summary.countsByStatus[modification.status] += 1;
+        const {status, cost} = modification;
+        summary.countsByStatus[status] += 1;
 
-        if (modification.cost != null) {
+        if (cost != null) {
             summary.recordedCostCount += 1;
-            summary.totalRecordedCost += modification.cost;
-            summary.costByStatus[modification.status] += modification.cost;
+            summary.totalRecordedCost += cost;
+            summary.costByStatus[status] += cost;
+            summary.recordedCostCountsByStatus[status] += 1;
         }
     }
 
