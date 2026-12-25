@@ -73,9 +73,7 @@ export default function ChangePasswordForm() {
                 </div>
 
                 <div>
-                    <p className="eyebrow">Security</p>
-
-                    <h2 className="section-title mt-2">Change password</h2>
+                    <h2 className="section-title">Change password</h2>
 
                     <p className="body-text mt-2">
                         Use your current password to protect this account with a

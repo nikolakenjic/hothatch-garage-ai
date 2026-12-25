@@ -1,5 +1,6 @@
 'use client';
 
+import {LoaderCircle} from 'lucide-react';
 import PasswordInput from '@/components/auth/PasswordInput';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
@@ -49,7 +50,7 @@ export default function AuthForm<T extends FieldValues>({
             className="space-y-5"
             noValidate
         >
-            <div className="space-y-4">
+            <fieldset disabled={isSubmitting} className="space-y-4">
                 {fields.map((field) => {
                     const errorMessage = getFieldError(field.name);
                     const inputProps = {
@@ -96,14 +97,15 @@ export default function AuthForm<T extends FieldValues>({
                         </div>
                     );
                 })}
-            </div>
+            </fieldset>
 
             <Button
                 type="submit"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full font-semibold"
+                className="min-h-12 w-full font-semibold"
             >
+                {isSubmitting ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
                 {isSubmitting ? submitLoadingText : submitText}
             </Button>
 

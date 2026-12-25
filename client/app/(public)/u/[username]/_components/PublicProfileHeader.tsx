@@ -1,146 +1,73 @@
 'use client';
 
-import {ReactNode, useState} from 'react';
+import {useState} from 'react';
 import Image from 'next/image';
-import {CalendarDays, CarFront, Globe2, LockKeyhole} from 'lucide-react';
+import {CalendarDays, CarFront, LockKeyhole} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
-import {PublicProfile} from '@/types/user';
-
-type PublicProfileHeaderProps = {
-    profile: PublicProfile;
-};
+import {Badge} from '@/components/ui/badge';
+import type {PublicProfile} from '@/types/user';
 
 const memberSinceFormatter = new Intl.DateTimeFormat('en-GB', {
     month: 'long',
     year: 'numeric',
+    timeZone: 'UTC',
 });
 
 function getAvatarUrl(value: string | undefined): string | null {
-    if (!value) {
-        return null;
-    }
-
+    if (!value) return null;
     try {
         const url = new URL(value);
-        return url.protocol === 'http:' || url.protocol === 'https:'
-            ? url.href
-            : null;
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
     } catch {
         return null;
     }
 }
 
-export default function PublicProfileHeader({
-    profile,
-}: PublicProfileHeaderProps) {
+export default function PublicProfileHeader({profile}: {profile: PublicProfile}) {
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
     const avatarUrl = getAvatarUrl(profile.avatarUrl);
     const displayName = profile.displayName?.trim() || profile.username;
     const initial = displayName.charAt(0).toUpperCase();
+    const VisibilityIcon = profile.publicGarage ? CarFront : LockKeyhole;
 
     return (
-        <GlassPanel variant="elevated" padding="lg">
-            <div className="flex min-w-0 flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                <div className="flex min-w-0 flex-1 flex-col gap-5 sm:flex-row sm:items-start">
-                    {avatarUrl && failedAvatarUrl !== avatarUrl ? (
-                        <Image
-                            src={avatarUrl}
-                            alt={`${displayName} profile`}
-                            width={96}
-                            height={96}
-                            unoptimized
-                            referrerPolicy="no-referrer"
-                            onError={() => setFailedAvatarUrl(avatarUrl)}
-                            className="size-24 shrink-0 rounded-3xl border border-border-subtle object-cover shadow-sm"
-                        />
-                    ) : (
-                        <div className="flex size-24 shrink-0 items-center justify-center rounded-3xl border border-border-subtle bg-primary/10 font-heading text-3xl font-black text-primary shadow-sm">
-                            {initial}
-                        </div>
-                    )}
-
-                    <div className="min-w-0">
-                        <p className="eyebrow">Public profile</p>
-
-                        <h1 className="page-title mt-3 [overflow-wrap:anywhere]">
-                            {displayName}
-                        </h1>
-
-                        <p className="mt-2 text-sm font-medium text-primary [overflow-wrap:anywhere]">
-                            @{profile.username}
-                        </p>
-
-                        {profile.bio ? (
-                            <p className="body-large mt-4 max-w-2xl whitespace-pre-wrap [overflow-wrap:anywhere]">
-                                {profile.bio}
-                            </p>
-                        ) : (
-                            <p className="body-text mt-4">
-                                This user has not added a bio yet.
-                            </p>
-                        )}
-
-                        <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                            <CalendarDays
-                                className="size-4 shrink-0"
-                                aria-hidden="true"
-                            />
-                            Member since{' '}
-                            {memberSinceFormatter.format(
-                                new Date(profile.createdAt),
-                            )}
-                        </div>
+        <GlassPanel variant="solid" padding="lg" className="bg-linear-to-br from-primary/12 via-surface to-surface">
+            <header className="flex min-w-0 flex-col items-start gap-4 md:flex-row md:gap-6">
+                {avatarUrl && failedAvatarUrl !== avatarUrl ? (
+                    <Image
+                        src={avatarUrl}
+                        alt=""
+                        width={88}
+                        height={88}
+                        unoptimized
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedAvatarUrl(avatarUrl)}
+                        className="size-20 shrink-0 rounded-2xl border border-border-subtle object-cover sm:size-22"
+                    />
+                ) : (
+                    <div aria-hidden="true" className="flex size-20 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 font-heading text-3xl font-semibold text-primary sm:size-22">
+                        {initial}
                     </div>
+                )}
+
+                <div className="min-w-0 flex-1 space-y-2">
+                    <h1 className="page-title [overflow-wrap:anywhere]">{displayName}</h1>
+                    <p className="text-sm font-medium text-primary [overflow-wrap:anywhere]">@{profile.username}</p>
+                    {profile.bio ? (
+                        <p className="body-text max-w-2xl whitespace-pre-wrap [overflow-wrap:anywhere]">{profile.bio}</p>
+                    ) : null}
+                    <p className="caption flex items-center gap-2 pt-1">
+                        <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+                        <span>Member since <time dateTime={profile.createdAt}>{memberSinceFormatter.format(new Date(profile.createdAt))}</time></span>
+                    </p>
                 </div>
 
-                <div className="grid shrink-0 gap-3 sm:grid-cols-2 lg:w-60 lg:grid-cols-1">
-                    <ProfileBadge
-                        icon={<Globe2 className="size-4" aria-hidden="true" />}
-                        label="Profile"
-                        value="Public"
-                    />
-
-                    <ProfileBadge
-                        icon={
-                            profile.publicGarage ? (
-                                <CarFront
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            ) : (
-                                <LockKeyhole
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                            )
-                        }
-                        label="Garage"
-                        value={profile.publicGarage ? 'Public' : 'Private'}
-                    />
-                </div>
-            </div>
+                <Badge tone={profile.publicGarage ? 'primary' : 'neutral'} className="gap-1.5">
+                    <VisibilityIcon className="size-3.5" aria-hidden="true" />
+                    {profile.publicGarage ? 'Public garage' : 'Private garage'}
+                </Badge>
+            </header>
         </GlassPanel>
-    );
-}
-
-type ProfileBadgeProps = {
-    icon: ReactNode;
-    label: string;
-    value: string;
-};
-
-function ProfileBadge({icon, label, value}: ProfileBadgeProps) {
-    return (
-        <div className="rounded-xl border border-border-subtle bg-surface px-4 py-3">
-            <div className="flex items-center gap-2 text-muted-foreground">
-                {icon}
-                <span className="caption">{label}</span>
-            </div>
-
-            <p className="mt-2 text-sm font-semibold text-foreground">
-                {value}
-            </p>
-        </div>
     );
 }

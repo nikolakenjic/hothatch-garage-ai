@@ -1,62 +1,31 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft, Check} from 'lucide-react';
-import {ReactNode} from 'react';
+import {ArrowLeft} from 'lucide-react';
+import type {ReactNode} from 'react';
 
+import {PageContainer} from '@/components/layout';
+import BrandLink from '@/components/layout/BrandLink';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import BrandLink from '@/components/layout/BrandLink';
-
-type Feature = {
-    title: string;
-    description: string;
-};
-
-type HeroProps = {
-    title: string;
-    highlight: string;
-    description: string;
-    features: Feature[];
-};
-
-type CardProps = {
-    eyebrow: string;
-    title: string;
-    description: string;
-};
 
 type AuthLayoutProps = {
     children: ReactNode;
-    hero: HeroProps;
-    card: CardProps;
+    card: {
+        title: string;
+        description: string;
+    };
     usesAccountEmail?: boolean;
 };
 
-export default function AuthLayout({
-    children,
-    hero,
-    card,
-    usesAccountEmail = false,
-}: AuthLayoutProps) {
-    const showEmailNotice =
-        usesAccountEmail && process.env.NEXT_PUBLIC_LIMITED_ACCOUNT_EMAIL === 'true';
+export default function AuthLayout({children, card, usesAccountEmail = false}: AuthLayoutProps) {
+    const showEmailNotice = usesAccountEmail && process.env.NEXT_PUBLIC_LIMITED_ACCOUNT_EMAIL === 'true';
 
     return (
-        <main className="relative min-h-screen overflow-hidden bg-background text-foreground">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_15%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_32%),radial-gradient(circle_at_85%_85%,color-mix(in_oklab,var(--primary)_8%,transparent),transparent_30%)]"
-            />
-
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklab,var(--border)_35%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--border)_35%,transparent)_1px,transparent_1px)] bg-[size:48px_48px] opacity-40 mask-[linear-gradient(to_bottom,black,transparent_85%)]"
-            />
-
-            <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
-                <header className="flex items-center justify-between">
+        <main className="page-shell bg-linear-to-br from-primary/8 via-background to-background">
+            <PageContainer className="flex min-h-screen flex-col">
+                <header className="flex min-h-18 items-center justify-between gap-3 border-b border-border-subtle py-3">
                     <BrandLink />
-
-                    <Button asChild variant="ghost" size="sm">
+                    <Button asChild variant="ghost" className="h-11">
                         <Link href="/">
                             <ArrowLeft className="size-4" aria-hidden="true" />
                             Back to home
@@ -64,79 +33,34 @@ export default function AuthLayout({
                     </Button>
                 </header>
 
-                <section className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(420px,0.8fr)] lg:gap-20">
-                    <div className="hidden lg:block">
-                        <p className="eyebrow mb-5">
-                            Built for performance enthusiasts
-                        </p>
-
-                        <h1 className="hero-title max-w-2xl">
-                            {hero.title}{' '}
-                            <span className="text-primary">
-                                {hero.highlight}
-                            </span>
-                        </h1>
-
-                        <p className="body-large mt-6 max-w-xl">
-                            {hero.description}
-                        </p>
-
-                        <div className="mt-10 grid max-w-xl gap-3">
-                            {hero.features.map((feature) => (
-                                <div
-                                    key={feature.title}
-                                    className="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface/70 p-4 backdrop-blur-sm"
-                                >
-                                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                        <Check
-                                            className="size-3.5"
-                                            aria-hidden="true"
-                                        />
-                                    </span>
-
-                                    <div>
-                                        <p className="text-sm font-semibold text-foreground">
-                                            {feature.title}
-                                        </p>
-
-                                        <p className="mt-0.5 text-sm text-muted-foreground">
-                                            {feature.description}
-                                        </p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
+                <div className="grid flex-1 items-center gap-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
+                    <div aria-hidden="true" className="relative hidden min-h-[32rem] overflow-hidden rounded-2xl border border-border-subtle bg-surface lg:block lg:self-stretch">
+                        <Image
+                            src="/hothatch-garage-hero.webp"
+                            alt=""
+                            fill
+                            unoptimized
+                            className="object-cover object-[60%_center]"
+                        />
                     </div>
 
-                    <GlassPanel
-                        variant="elevated"
-                        padding="lg"
-                        className="mx-auto w-full max-w-lg"
-                    >
-                        <div className="mb-8 text-center sm:text-left">
-                            <p className="eyebrow">{card.eyebrow}</p>
-
-                            <h2 className="page-title mt-3">{card.title}</h2>
-
-                            <p className="body-text mt-3">{card.description}</p>
-                        </div>
+                    <GlassPanel variant="solid" padding="lg" className="mx-auto w-full max-w-lg lg:max-w-none">
+                        <header className="mb-6 space-y-2">
+                            <h1 className="page-title">{card.title}</h1>
+                            <p className="body-text">{card.description}</p>
+                        </header>
 
                         {showEmailNotice ? (
-                            <p className="mb-5 rounded-xl border border-border bg-surface-muted/50 p-4 text-sm leading-6 text-foreground">
-                                Verification and password reset emails are
-                                limited to the demo inbox. If you already have
-                                a verified account, you can still sign in.
+                            <p className="mb-5 rounded-xl border border-border-subtle bg-surface-muted p-4 text-sm leading-6">
+                                Verification and password reset emails are limited to the demo inbox.
+                                If your account is already verified, you can still sign in.
                             </p>
                         ) : null}
 
                         {children}
                     </GlassPanel>
-                </section>
-
-                <footer className="py-3 text-center text-xs text-muted-foreground">
-                    Your garage data stays private and belongs to you.
-                </footer>
-            </div>
+                </div>
+            </PageContainer>
         </main>
     );
 }

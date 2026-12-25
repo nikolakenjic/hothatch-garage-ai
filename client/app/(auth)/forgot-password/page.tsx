@@ -41,31 +41,7 @@ export default function ForgotPasswordPage() {
     return (
         <AuthLayout
             usesAccountEmail
-            hero={{
-                title: 'Recover access.',
-                highlight: 'Get back to your garage.',
-                description:
-                    'Request a password reset link using the email connected to your account.',
-                features: [
-                    {
-                        title: 'Secure recovery',
-                        description:
-                            'Password reset links are sent directly to your email.',
-                    },
-                    {
-                        title: 'Your garage stays protected',
-                        description:
-                            'Only a valid recovery link can reset your password.',
-                    },
-                    {
-                        title: 'Back on track',
-                        description:
-                            'Choose a new password and continue managing your build.',
-                    },
-                ],
-            }}
             card={{
-                eyebrow: 'Account recovery',
                 title: 'Forgot your password?',
                 description:
                     'Enter your email and we will send you password reset instructions.',

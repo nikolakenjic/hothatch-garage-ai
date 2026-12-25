@@ -51,15 +51,7 @@ export default function ResetPasswordClient({token}: ResetPasswordClientProps) {
     if (!token) {
         return (
             <AuthLayout
-                hero={{
-                    title: 'Recover access.',
-                    highlight: 'Secure your account.',
-                    description:
-                        'Choose a new password to restore access to your HotHatch Garage account.',
-                    features: [],
-                }}
                 card={{
-                    eyebrow: 'Password reset',
                     title: 'Invalid reset link',
                     description:
                         'This password reset link does not contain a valid token.',
@@ -83,31 +75,7 @@ export default function ResetPasswordClient({token}: ResetPasswordClientProps) {
 
     return (
         <AuthLayout
-            hero={{
-                title: 'Recover access.',
-                highlight: 'Choose a new password.',
-                description:
-                    'Create a new secure password and return to your garage.',
-                features: [
-                    {
-                        title: 'Secure recovery',
-                        description:
-                            'Your reset link authorizes this password change.',
-                    },
-                    {
-                        title: 'Strong password',
-                        description:
-                            'Use a password that meets the account security requirements.',
-                    },
-                    {
-                        title: 'Return to your garage',
-                        description:
-                            'Sign in again after resetting your password.',
-                    },
-                ],
-            }}
             card={{
-                eyebrow: 'Password reset',
                 title: 'Set a new password',
                 description:
                     'Enter the new password you want to use for your account.',

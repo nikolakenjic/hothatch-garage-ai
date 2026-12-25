@@ -81,8 +81,7 @@ export default function PreferencesSettingsForm({
                 </div>
 
                 <div>
-                    <p className="eyebrow">Application</p>
-                    <h2 className="section-title mt-2">Appearance</h2>
+                    <h2 id="appearance-settings-title" className="section-title">Appearance</h2>
                     <p className="body-text mt-2">
                         Choose a light, dark or system theme.
                     </p>
