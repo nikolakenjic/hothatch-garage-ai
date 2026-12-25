@@ -14,15 +14,18 @@ export default function RecommendationMarkdown({content}: RecommendationMarkdown
                 disallowedElements={['img']}
                 components={{
                     table: ({children}) => (
-                        <div
-                            role="region"
-                            aria-label="Recommendation table"
-                            tabIndex={0}
-                            className="max-w-full overflow-x-auto rounded-lg border border-border-subtle outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            <table className="w-full min-w-[40rem] border-collapse text-left [&_td]:border-t [&_td]:border-border-subtle [&_td]:p-3 [&_td]:align-top [&_th]:bg-surface-muted [&_th]:p-3 [&_th]:font-semibold">
-                                {children}
-                            </table>
+                        <div className="min-w-0 space-y-1.5">
+                            <p className="caption sm:hidden">Swipe or scroll to see all columns.</p>
+                            <div
+                                role="region"
+                                aria-label="Recommendation table"
+                                tabIndex={0}
+                                className="max-w-full overflow-x-auto rounded-lg border border-border-subtle outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <table className="w-full min-w-[30rem] border-collapse text-left [&_tbody_tr:nth-child(even)]:bg-surface-muted/60 [&_td]:border-t [&_td]:border-border-subtle [&_td]:p-3 [&_td]:align-top [&_th]:bg-surface-muted [&_th]:p-3 [&_th]:font-semibold">
+                                    {children}
+                                </table>
+                            </div>
                         </div>
                     ),
                     h1: ({children}) => <h3>{children}</h3>,
@@ -35,6 +38,9 @@ export default function RecommendationMarkdown({content}: RecommendationMarkdown
             >
                 {content}
             </Markdown>
+            <p className="caption border-t border-border-subtle pt-3">
+                AI prices are estimates. Check the currency and confirm quotes before buying.
+            </p>
         </div>
     );
 }

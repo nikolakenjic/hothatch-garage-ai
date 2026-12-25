@@ -1,3 +1,4 @@
+import {Car} from '../car/car.model';
 import {findOwnedCarOrFail} from '../car/car.service';
 import {Modification} from '../modification/modification.model';
 import {AIRecommendation} from './ai.model';
@@ -69,8 +70,17 @@ export const getRecommendationsService = async (
         AIRecommendation.countDocuments(filter),
     ]);
 
+    const carIds = recommendations.flatMap(({car}) => car ? [car] : []);
+    const cars = carIds.length
+        ? await Car.find({_id: {$in: carIds}, user: userId}).select('brand model').lean()
+        : [];
+    const names = new Map(cars.map((car) => [car._id.toString(), `${car.brand} ${car.model}`]));
+
     return {
-        recommendations,
+        recommendations: recommendations.map((item) => ({
+            ...item,
+            carName: item.car ? names.get(item.car.toString()) : undefined,
+        })),
         pagination: {
             page,
             limit,
@@ -85,7 +95,7 @@ export const getRecommendationsByCarService = async (
     userId: string,
     {page, limit}: RecommendationsByCarQuery,
 ) => {
-    await findOwnedCarOrFail(carId, userId);
+    const car = await findOwnedCarOrFail(carId, userId);
 
     const filter = {
         user: userId,
@@ -104,8 +114,9 @@ export const getRecommendationsByCarService = async (
         AIRecommendation.countDocuments(filter),
     ]);
 
+    const carName = `${car.brand} ${car.model}`;
     return {
-        recommendations,
+        recommendations: recommendations.map((item) => ({...item, carName})),
         pagination: {
             page,
             limit,

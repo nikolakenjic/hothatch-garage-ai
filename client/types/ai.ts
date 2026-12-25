@@ -14,6 +14,7 @@ export type GeneratedRecommendation = {
 export type RecommendationHistoryItem = {
     _id: string;
     car?: string;
+    carName?: string;
     type: RecommendationType;
     input?: Record<string, unknown>;
     content: string;
