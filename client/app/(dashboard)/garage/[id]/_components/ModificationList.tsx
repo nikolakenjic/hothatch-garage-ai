@@ -1,154 +1,82 @@
-import {CircleDollarSign, PackageOpen, Wrench} from 'lucide-react';
+import {Wrench} from 'lucide-react';
 
+import AddModificationButton from '@/app/(dashboard)/garage/_components/forms/AddModificationButton';
 import DeleteModificationButton from '@/app/(dashboard)/garage/_components/forms/DeleteModificationButton';
 import EditModificationButton from '@/app/(dashboard)/garage/_components/forms/EditModificationButton';
 import GlassPanel from '@/components/shared/GlassPanel';
 import ModificationStatusBadge from '@/components/shared/ModificationStatusBadge';
+import EmptyState from '@/components/states/EmptyState';
 import {Badge} from '@/components/ui/badge';
 import {formatEuro} from '@/lib/currency';
-import type {ModificationSummary} from '@/lib/modification-summary';
-import {
-    modificationCategoryLabels,
-    modificationStatuses,
-    modificationStatusLabels,
-} from '@/lib/modification-options';
-import type {Modification} from '@/types/modification';
+import {modificationCategoryLabels} from '@/lib/modification-options';
+import type {Modification, ModificationStatus} from '@/types/modification';
 
-type ModificationListProps = {
+const displayOrder: readonly ModificationStatus[] = ['installed', 'ordered', 'planned', 'removed'];
+
+export default function ModificationList({carId, modifications}: {
+    carId: string;
     modifications: Modification[];
-    summary: ModificationSummary;
-};
-
-export default function ModificationList({
-    modifications,
-    summary,
-}: ModificationListProps) {
+}) {
+    const groups = displayOrder
+        .map((status) => ({status, items: modifications.filter((item) => item.status === status)}))
+        .filter(({items}) => items.length > 0);
 
     return (
-        <GlassPanel padding="none" className="overflow-hidden">
-            <div className="border-b border-border p-6 md:p-8">
-                <div className="flex items-start gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50">
-                        <Wrench className="size-5 text-muted-foreground" aria-hidden="true" />
+        <section aria-labelledby="vehicle-modifications-title" className="min-w-0">
+            <GlassPanel variant="solid" padding="none" className="overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-4 py-4 sm:px-5">
+                    <div className="min-w-0">
+                        <h2 id="vehicle-modifications-title" className="section-title">Modifications</h2>
+                        <p className="caption mt-0.5">{modifications.length} recorded</p>
                     </div>
-                    <div>
-                        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                            Modifications
-                        </h2>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Track upgrades from planning through installation and removal.
-                        </p>
-                    </div>
+                    <AddModificationButton carId={carId} />
                 </div>
 
-                {modifications.length > 0 ? (
-                    <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {modificationStatuses.map((status) => (
-                            <div key={status} className="flex items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2">
-                                <dt className="text-xs text-muted-foreground">
-                                    {modificationStatusLabels[status]}
-                                </dt>
-                                <dd className="text-sm font-semibold text-foreground">
-                                    {summary.countsByStatus[status]}
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-                ) : null}
-            </div>
-
-            {modifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center px-6 py-14 text-center md:px-8">
-                    <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-muted/50">
-                        <PackageOpen className="size-5 text-muted-foreground" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-4 text-base font-semibold text-foreground">
-                        No modifications yet
-                    </h3>
-                    <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                        Start documenting upgrades and track their progress here.
-                    </p>
+                <div className="space-y-5 p-4 sm:p-5">
+                    {groups.length === 0 ? (
+                        <EmptyState
+                            title="No modifications yet"
+                            description="Add an upgrade to track its status and cost."
+                            icon={<Wrench className="size-5" aria-hidden="true" />}
+                        />
+                    ) : groups.map(({status, items}) => (
+                        <section key={status} aria-labelledby={`modifications-${status}`}>
+                            <h3 id={`modifications-${status}`} className="mb-2 flex items-center gap-2">
+                                <ModificationStatusBadge status={status} />
+                                <span className="caption">{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+                            </h3>
+                            <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-background/50">
+                                {items.map((modification) => <ModificationRow key={modification._id} modification={modification} />)}
+                            </ul>
+                        </section>
+                    ))}
                 </div>
-            ) : (
-                <>
-                    <div className="space-y-3 p-6 md:p-8">
-                        {modifications.map((modification) => (
-                            <ModificationCard
-                                key={modification._id}
-                                modification={modification}
-                            />
-                        ))}
-                    </div>
-
-                    <div className="space-y-4 border-t border-border bg-muted/20 px-6 py-5 md:px-8">
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background/60">
-                                    <CircleDollarSign className="size-4 text-muted-foreground" aria-hidden="true" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-foreground">
-                                        Recorded cost
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        Costs entered for {summary.recordedCostCount} of {summary.totalModifications} modifications.
-                                    </p>
-                                </div>
-                            </div>
-                            <p className="text-2xl font-semibold tracking-tight text-foreground">
-                                {formatEuro(summary.totalRecordedCost)}
-                            </p>
-                        </div>
-
-                        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            {modificationStatuses.map((status) => (
-                                <div key={status} className="min-w-0 rounded-lg border border-border bg-background/60 px-3 py-2">
-                                    <dt className="text-xs text-muted-foreground">
-                                        {modificationStatusLabels[status]}
-                                    </dt>
-                                    <dd className="mt-1 break-words text-sm font-semibold text-foreground">
-                                        {formatEuro(summary.costByStatus[status])}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                        <p className="text-xs text-muted-foreground">
-                            Includes recorded amounts across all statuses. Planned costs are not money already spent.
-                        </p>
-                    </div>
-                </>
-            )}
-        </GlassPanel>
+            </GlassPanel>
+        </section>
     );
 }
 
-type ModificationCardProps = {
-    modification: Modification;
-};
-
-function ModificationCard({modification}: ModificationCardProps) {
+function ModificationRow({modification}: {modification: Modification}) {
+    const part = [modification.brand, modification.partNumber].filter(Boolean).join(' · ');
     return (
-        <div className="flex flex-col gap-4 rounded-xl border border-border bg-background/60 p-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+        <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3.5 sm:p-4">
+            <div className="min-w-0 flex-[1_1_13rem]">
                 <div className="flex flex-wrap items-center gap-2">
-                    <p className="break-words text-sm font-semibold text-foreground">
-                        {modification.title}
-                    </p>
-                    <Badge>
-                        {modificationCategoryLabels[modification.category]}
-                    </Badge>
-                    <ModificationStatusBadge status={modification.status} />
+                    <h4 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">{modification.title}</h4>
+                    <Badge>{modificationCategoryLabels[modification.category]}</Badge>
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    {modification.cost != null
-                        ? formatEuro(modification.cost)
-                        : 'Cost not recorded'}
+                {part ? <p className="caption mt-1 [overflow-wrap:anywhere]">{part}</p> : null}
+                {modification.description ? (
+                    <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{modification.description}</p>
+                ) : null}
+                <p className="caption mt-1 font-medium tabular-nums">
+                    {modification.cost != null ? formatEuro(modification.cost) : 'Cost not recorded'}
                 </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 <EditModificationButton mod={modification} />
                 <DeleteModificationButton modId={modification._id} title={modification.title} />
             </div>
-        </div>
+        </li>
     );
 }

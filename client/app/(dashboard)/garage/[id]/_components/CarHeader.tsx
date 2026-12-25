@@ -1,263 +1,86 @@
-import Link from 'next/link';
-import {
-    Bot,
-    BrainCircuit,
-    ChevronRight,
-    CircleDollarSign,
-    Fuel,
-    Gauge,
-    History,
-    Layers3,
-    Settings2,
-    Sparkles,
-} from 'lucide-react';
+import {Cog, Fuel, Gauge, Star, Timer, Waypoints} from 'lucide-react';
 
+import EditCarButton from '@/app/(dashboard)/garage/_components/forms/EditCarButton';
 import GlassPanel from '@/components/shared/GlassPanel';
 import VehiclePhoto from '@/components/shared/VehiclePhoto';
-import {Button} from '@/components/ui/button';
-import {formatEuro} from '@/lib/currency';
+import {Badge} from '@/components/ui/badge';
 import {ownedVehiclePhotoUrl} from '@/lib/cars/photo';
-import {Car} from '@/types/car';
-import {Modification} from '@/types/modification';
+import type {Car} from '@/types/car';
 
-type CarHeaderProps = {
-    car: Car;
-    modifications: Modification[];
-    totalRecordedCost: number;
-    id: string;
-};
-
-export default function CarHeader({
-    car,
-    modifications,
-    totalRecordedCost,
-    id,
-}: CarHeaderProps) {
-    const vehicleName = car.nickname
-        ? car.nickname
-        : `${car.brand} ${car.model}`;
-
-    const vehicleSubtitle = car.nickname
-        ? `${car.brand} ${car.model}`
-        : `Model year ${car.year}`;
-
+export default function CarHeader({car, isPrimary}: {car: Car; isPrimary: boolean}) {
+    const name = `${car.brand} ${car.model}`;
+    const performance = [
+        {label: 'Power', value: car.horsepower, unit: 'hp', icon: Gauge},
+        {label: 'Torque', value: car.torque, unit: 'Nm', icon: Timer},
+    ];
     const specifications = [
-        {
-            label: 'Power / torque',
-            value: [
-                car.horsepower != null ? `${car.horsepower} hp` : 'Not added',
-                car.torque != null ? `${car.torque} Nm` : 'Not added',
-            ].join(' · '),
-            icon: Gauge,
-        },
-        {
-            label: 'Fuel',
-            value: car.fuelType ?? 'Not added',
-            icon: Fuel,
-        },
-        {
-            label: 'Drivetrain',
-            value: car.drivetrain ?? 'Not added',
-            icon: Settings2,
-        },
-        {
-            label: 'Transmission',
-            value: car.transmission ?? 'Not added',
-            icon: Layers3,
-        },
-    ];
-
-    const aiActions = [
-        {
-            title: 'Build planner',
-            description: 'Create a structured upgrade roadmap.',
-            href: `/garage/${id}/build-plan`,
-            icon: Sparkles,
-        },
-        {
-            title: 'Next upgrade',
-            description: 'Find the best next modification.',
-            href: `/garage/${id}/next-upgrade`,
-            icon: ChevronRight,
-        },
-        {
-            title: 'Build review',
-            description: 'Analyze the current vehicle setup.',
-            href: `/garage/${id}/build-review`,
-            icon: BrainCircuit,
-        },
-        {
-            title: 'Cost analysis',
-            description: 'Review build costs and priorities.',
-            href: `/garage/${id}/cost-analysis`,
-            icon: CircleDollarSign,
-        },
+        {label: 'Fuel', value: car.fuelType, icon: Fuel},
+        {label: 'Transmission', value: car.transmission, icon: Cog},
+        {label: 'Drivetrain', value: car.drivetrain?.toUpperCase(), icon: Waypoints},
     ];
 
     return (
-        <GlassPanel padding="none" className="overflow-hidden">
-            <div className="border-b border-border p-6 md:p-8">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="min-w-0 max-w-2xl">
-                        <div className="mb-4 flex items-center gap-2">
-                            <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
-                                Vehicle profile
-                            </span>
-
-                            <span className="text-sm text-muted-foreground">
-                                {car.year}
-                            </span>
-                        </div>
-
-                        <h1 className="text-3xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] md:text-5xl">
-                            {vehicleName}
-                        </h1>
-
-                        <p className="mt-3 text-base text-muted-foreground [overflow-wrap:anywhere]">
-                            {vehicleSubtitle}
-                        </p>
+        <header>
+            <GlassPanel
+                variant="solid"
+                padding="none"
+                className="grid overflow-hidden lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+            >
+                <div className="min-w-0 p-5 sm:p-7 lg:col-start-2 lg:row-start-1 lg:pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge>{car.year}</Badge>
+                        {isPrimary ? (
+                            <Badge tone="primary">
+                                <Star className="size-3 fill-current" aria-hidden="true" />
+                                Primary vehicle
+                            </Badge>
+                        ) : null}
                     </div>
-
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        <StatCard
-                            label="Modifications"
-                            value={modifications.length.toString()}
-                        />
-
-                        <StatCard
-                            label="Recorded cost"
-                            value={formatEuro(totalRecordedCost)}
-                        />
-
-                        <StatCard
-                            label="AI advisor"
-                            value="Ready"
-                            className="col-span-2 sm:col-span-1"
-                        />
+                    <h1 className="page-title mt-3 [overflow-wrap:anywhere]">{name}</h1>
+                    {car.nickname ? (
+                        <p className="body-text mt-1 [overflow-wrap:anywhere]">{car.nickname}</p>
+                    ) : null}
+                    <div className="mt-4">
+                        <EditCarButton car={car} />
                     </div>
                 </div>
-            </div>
 
-            {car.photo ? (
-                <div className="border-b border-border bg-background/50 px-6 py-4 md:px-8">
-                    <VehiclePhoto
-                        src={ownedVehiclePhotoUrl(car)}
-                        alt={`Photo of ${car.brand} ${car.model}`}
-                        className="aspect-video max-h-80 w-full"
-                        imageClassName="object-contain"
-                    />
+                <VehiclePhoto
+                    src={ownedVehiclePhotoUrl(car)}
+                    alt={`Photo of ${name}`}
+                    className="aspect-video rounded-none border-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-80"
+                    imageClassName="object-contain"
+                    iconClassName="size-14"
+                />
+
+                <div className="min-w-0 space-y-4 p-5 sm:p-7 lg:col-start-2 lg:row-start-2 lg:pt-0">
+                    <dl className="grid grid-cols-2 gap-3">
+                        {performance.map(({label, value, unit, icon: Icon}) => (
+                            <div key={label} className="min-w-0 rounded-xl border border-primary/20 bg-primary/5 p-3 sm:p-4">
+                                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                                    {label}
+                                </dt>
+                                <dd className="mt-2 font-heading text-2xl leading-tight font-semibold tabular-nums">
+                                    {value ?? '—'}
+                                    {value != null ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border-subtle pt-4 sm:grid-cols-3">
+                        {specifications.map(({label, value, icon: Icon}) => (
+                            <div key={label} className="min-w-0">
+                                <dt className="caption flex items-center gap-1.5">
+                                    <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                                    {label}
+                                </dt>
+                                <dd className="text-sm font-medium capitalize [overflow-wrap:anywhere]">{value ?? '—'}</dd>
+                            </div>
+                        ))}
+                    </dl>
                 </div>
-            ) : null}
-
-            <div className="grid gap-px bg-border lg:grid-cols-[1fr_1.15fr]">
-                <section className="bg-background/50 p-6 md:p-8">
-                    <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        Vehicle overview
-                    </p>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {specifications.map((specification) => {
-                            const Icon = specification.icon;
-
-                            return (
-                                <div
-                                    key={specification.label}
-                                    className="flex items-center gap-3 rounded-xl border border-border bg-background/60 p-4"
-                                >
-                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                                        <Icon className="size-4 text-muted-foreground" />
-                                    </div>
-
-                                    <div className="min-w-0">
-                                        <p className="text-xs text-muted-foreground">
-                                            {specification.label}
-                                        </p>
-
-                                        <p className="break-words text-sm font-medium text-foreground [overflow-wrap:anywhere]">
-                                            {specification.value}
-                                        </p>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
-
-                <section className="bg-background/50 p-6 md:p-8">
-                    <div className="mb-4 flex items-center justify-between gap-4">
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                                AI garage advisor
-                            </p>
-
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                Analyze, plan and improve this build.
-                            </p>
-                        </div>
-
-                        <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-muted/50">
-                            <Bot className="size-5 text-muted-foreground" />
-                        </div>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {aiActions.map((action) => {
-                            const Icon = action.icon;
-
-                            return (
-                                <Button
-                                    key={action.title}
-                                    asChild
-                                    variant="outline"
-                                    className="h-auto justify-start whitespace-normal p-4 text-left"
-                                >
-                                    <Link href={action.href}>
-                                        <Icon className="size-4 shrink-0" />
-
-                                        <span>
-                                            <span className="block text-sm font-medium">
-                                                {action.title}
-                                            </span>
-
-                                            <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                                                {action.description}
-                                            </span>
-                                        </span>
-                                    </Link>
-                                </Button>
-                            );
-                        })}
-                    </div>
-                    <Button asChild variant="secondary" className="mt-3 h-11 w-full">
-                        <Link href={`/garage/${id}/ai-history`}>
-                            <History className="size-4" aria-hidden="true" />
-                            View saved AI advice
-                        </Link>
-                    </Button>
-                </section>
-            </div>
-        </GlassPanel>
-    );
-}
-
-type StatCardProps = {
-    label: string;
-    value: string;
-    className?: string;
-};
-
-function StatCard({label, value, className}: StatCardProps) {
-    return (
-        <div
-            className={`min-w-0 rounded-xl border border-border bg-background/60 px-4 py-3 ${
-                className ?? ''
-            }`}
-        >
-            <p className="break-words text-base font-semibold tracking-tight text-foreground [overflow-wrap:anywhere] sm:text-lg">
-                {value}
-            </p>
-
-            <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
-        </div>
+            </GlassPanel>
+        </header>
     );
 }
