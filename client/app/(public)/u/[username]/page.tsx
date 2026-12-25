@@ -39,9 +39,9 @@ export default async function PublicProfilePage({params}: Props) {
 
     return (
         <main id="main-content" tabIndex={-1} className="page-shell">
-            <PageContainer className="space-y-8 py-8 md:py-10">
+            <PageContainer className="page-content content-stack">
                 <PublicProfileHeader profile={profile} />
-                <PublicProfileStats stats={stats} />
+                {profile.publicGarage && stats ? <PublicProfileStats stats={stats} /> : null}
                 <PublicGarage username={profile.username} publicGarage={profile.publicGarage} cars={cars} />
             </PageContainer>
         </main>

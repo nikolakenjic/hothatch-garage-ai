@@ -72,29 +72,7 @@ export default function LoginPage() {
 
     return (
         <AuthLayout
-            hero={{
-                title: 'Welcome back.',
-                highlight: 'Your garage is ready.',
-                description:
-                    'Continue managing your cars, reviewing modifications, and planning the next stage of your build.',
-                features: [
-                    {
-                        title: 'Complete garage',
-                        description: 'Access every vehicle and build detail.',
-                    },
-                    {
-                        title: 'Modification history',
-                        description: 'Continue tracking upgrades and costs.',
-                    },
-                    {
-                        title: 'AI recommendations',
-                        description:
-                            'Plan your next move with vehicle-aware advice.',
-                    },
-                ],
-            }}
             card={{
-                eyebrow: 'Member access',
                 title: 'Sign in to your garage',
                 description:
                     'Enter your account details to continue where you left off.',

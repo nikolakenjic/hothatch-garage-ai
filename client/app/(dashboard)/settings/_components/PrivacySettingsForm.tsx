@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect} from 'react';
+import {useEffect, useId} from 'react';
 import Link from 'next/link';
 import {useForm, useWatch} from 'react-hook-form';
 import {toast} from 'sonner';
@@ -24,6 +24,8 @@ type PrivacySettingsFormProps = {
 
 export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
     const {updateUser} = useAuth();
+    const savedProfileIsPublic = Boolean(user.username && user.privacy.publicProfile);
+    const savedGarageIsPublic = savedProfileIsPublic && user.privacy.publicGarage;
 
     const {
         control,
@@ -94,12 +96,10 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                 </div>
 
                 <div>
-                    <p className="eyebrow">Visibility</p>
-
-                    <h2 className="section-title mt-2">Privacy</h2>
+                    <h2 id="privacy-settings-title" className="section-title">Privacy</h2>
 
                     <p className="body-text mt-2">
-                        Control what other users can view on your profile.
+                        Choose what visitors can view through your public profile.
                     </p>
                 </div>
             </div>
@@ -115,7 +115,7 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
 
                 <PrivacyOption
                     title="Public garage"
-                    description="Allow visitors to see your vehicles, modification count, and recorded modification costs on your public profile."
+                    description="Show your vehicles, their photos and specifications, and garage totals when your profile is public."
                     enabled={publicGarage}
                     disabled={isSubmitting || !publicProfile}
                     onToggle={() =>
@@ -125,9 +125,9 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                     }
                 />
 
-                <p className="text-sm leading-6 text-muted-foreground">
-                    Making your profile private also makes your garage private.
-                    Changes take effect when you save.
+                <p className="caption" role="status">
+                    {isDirty ? 'You have unsaved privacy changes. Visitors still see your saved settings.'
+                        : 'Making your profile private also hides your garage.'}
                 </p>
 
                 <div className="flex justify-end border-t border-border-subtle pt-5">
@@ -143,30 +143,35 @@ export default function PrivacySettingsForm({user}: PrivacySettingsFormProps) {
                 </div>
             </form>
 
-            <div className="mt-5 space-y-3 border-t border-border-subtle pt-5">
-                {user.username && user.privacy.publicProfile ? (
-                    <Button asChild variant="outline" className="h-11 w-full">
-                        <Link
-                            href={`/u/${encodeURIComponent(user.username)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            prefetch={false}
-                        >
-                            <ExternalLink className="size-4" aria-hidden="true" />
-                            View public profile
-                            <span className="sr-only"> (opens in a new tab)</span>
-                        </Link>
-                    </Button>
+            <div className="mt-5 space-y-3 rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
+                <h3 className="text-sm font-semibold">What visitors can see now</h3>
+                {savedProfileIsPublic && user.username ? (
+                    <>
+                        <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
+                            <li>Your username, display name, bio, avatar and when you joined.</li>
+                            {savedGarageIsPublic ? (
+                                <li>Your vehicles, photos and specifications, plus modification count and total recorded cost.</li>
+                            ) : <li>Your garage details are private.</li>}
+                        </ul>
+                        <Button asChild variant="outline" className="h-11">
+                            <Link
+                                href={`/u/${encodeURIComponent(user.username)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                prefetch={false}
+                            >
+                                <ExternalLink className="size-4" aria-hidden="true" />
+                                View public profile
+                                <span className="sr-only"> (opens in a new tab)</span>
+                            </Link>
+                        </Button>
+                    </>
                 ) : (
                     <p className="text-sm text-muted-foreground">
-                        {!user.username
-                            ? 'Add a username in Profile information to get your public profile link.'
-                            : 'Your profile is currently private.'}
+                        {user.username ? 'Your profile and garage are private.'
+                            : 'Add a username in Profile information to make a public profile link available.'}
                     </p>
                 )}
-                <p className="text-xs leading-5 text-muted-foreground">
-                    The profile link reflects your saved privacy settings.
-                </p>
             </div>
         </GlassPanel>
     );
@@ -187,6 +192,7 @@ function PrivacyOption({
     disabled = false,
     onToggle,
 }: PrivacyOptionProps) {
+    const descriptionId = useId();
     return (
         <div className="flex flex-col items-stretch gap-3 rounded-xl border border-border-subtle bg-surface-muted/40 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="flex min-w-0 flex-1 gap-3">
@@ -200,7 +206,7 @@ function PrivacyOption({
                         {title}
                     </p>
 
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    <p id={descriptionId} className="mt-1 text-sm leading-6 text-muted-foreground">
                         {description}
                     </p>
                 </div>
@@ -211,6 +217,7 @@ function PrivacyOption({
                 size="sm"
                 className="h-11 w-full min-w-20 sm:w-auto"
                 aria-label={title}
+                aria-describedby={descriptionId}
                 variant={enabled ? 'default' : 'outline'}
                 disabled={disabled}
                 onClick={onToggle}

@@ -46,31 +46,7 @@ export default function RegisterPage() {
     return (
         <AuthLayout
             usesAccountEmail
-            hero={{
-                title: 'Your build deserves',
-                highlight: 'a better workspace.',
-                description:
-                    'Create a structured home for your car, modifications, costs, and future upgrade plans.',
-                features: [
-                    {
-                        title: 'Organized from day one',
-                        description:
-                            'Keep vehicle and build data in one place.',
-                    },
-                    {
-                        title: 'Built around your car',
-                        description:
-                            'Recommendations use your real garage context.',
-                    },
-                    {
-                        title: 'Plan with confidence',
-                        description:
-                            'Review costs and prioritize meaningful upgrades.',
-                    },
-                ],
-            }}
             card={{
-                eyebrow: 'Create your account',
                 title: 'Start your garage',
                 description:
                     'Create an account and add your first car in a few minutes.',

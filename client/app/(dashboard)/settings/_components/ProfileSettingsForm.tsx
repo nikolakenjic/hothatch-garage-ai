@@ -73,9 +73,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                 </div>
 
                 <div>
-                    <p className="eyebrow">Public identity</p>
-
-                    <h2 className="section-title mt-2">Profile information</h2>
+                    <h2 id="profile-settings-title" className="section-title">Profile information</h2>
 
                     <p className="body-text mt-2">
                         Manage the information displayed across your account and

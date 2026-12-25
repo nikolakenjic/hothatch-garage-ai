@@ -41,31 +41,7 @@ export default function ResendVerificationPage() {
     return (
         <AuthLayout
             usesAccountEmail
-            hero={{
-                title: 'One more step.',
-                highlight: 'Verify your email.',
-                description:
-                    'Request a new verification link and finish activating your HotHatch Garage account.',
-                features: [
-                    {
-                        title: 'Secure access',
-                        description:
-                            'Verification helps protect your garage and account.',
-                    },
-                    {
-                        title: 'Fresh verification link',
-                        description:
-                            'Request another link if the previous one expired.',
-                    },
-                    {
-                        title: 'Continue your setup',
-                        description:
-                            'Verify your email and return to your garage.',
-                    },
-                ],
-            }}
             card={{
-                eyebrow: 'Email verification',
                 title: 'Request a new verification link',
                 description:
                     'Enter the email address associated with your account.',
