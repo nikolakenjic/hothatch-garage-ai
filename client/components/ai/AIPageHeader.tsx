@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {ArrowLeft} from 'lucide-react';
 
 import {PageHeader} from '@/components/layout';
+import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
 
 type AIPageHeaderProps = {
@@ -31,7 +32,9 @@ export default function AIPageHeader({
                     <span className="min-w-0 [overflow-wrap:anywhere]">{backLabel}</span>
                 </Link>
             </Button>
-            <PageHeader eyebrow={eyebrow} title={title} description={description} />
+            <GlassPanel variant="solid" padding="lg" className="bg-linear-to-br from-primary/10 via-surface to-surface">
+                <PageHeader eyebrow={eyebrow} title={title} description={description} />
+            </GlassPanel>
         </div>
     );
 }

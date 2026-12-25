@@ -1,71 +1,29 @@
-import {Badge} from '@/components/ui/badge';
-import {History, Sparkles} from 'lucide-react';
+import {History} from 'lucide-react';
 
-import GlassPanel from '@/components/shared/GlassPanel';
 import RecommendationContent from '@/components/ai/RecommendationContent';
-import {RecommendationHistoryItem} from '@/types/ai';
+import GlassPanel from '@/components/shared/GlassPanel';
+import {Badge} from '@/components/ui/badge';
+import {recommendationLabels} from '@/lib/recommendation-options';
+import type {RecommendationHistoryItem} from '@/types/ai';
 
-type RecentRecommendationProps = {
-    recommendation?: RecommendationHistoryItem;
-};
-
-export default function RecentRecommendation({
-    recommendation,
-}: RecentRecommendationProps) {
+export default function RecentRecommendation({recommendation}: {recommendation?: RecommendationHistoryItem}) {
     return (
-        <GlassPanel variant="solid" className="h-full">
-            <div className="flex items-start justify-between gap-4">
-                <div>
-                    <p className="eyebrow">Recent activity</p>
-
-                    <h2 className="section-title mt-3">
-                        Recent AI recommendation
-                    </h2>
-
-                    <p className="body-text mt-2">
-                        Your latest generated advice will appear here.
-                    </p>
-                </div>
-
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface-muted text-muted-foreground">
-                    <History className="size-5" aria-hidden="true" />
-                </div>
-            </div>
-
-            {!recommendation ? (
-                <div className="mt-8 flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface-muted/40 px-6 text-center">
-                    <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Sparkles className="size-5" aria-hidden="true" />
-                    </div>
-
-                    <h3 className="card-title mt-4">No recommendations yet</h3>
-
-                    <p className="body-text mt-2 max-w-sm">
-                        Select a vehicle and use one of the AI tools to generate
-                        your first recommendation.
-                    </p>
-                </div>
-            ) : (
-                <div className="mt-8 rounded-xl border border-border-subtle bg-surface-muted/40 p-6">
-                    <div className="flex items-center justify-between">
-                        <Badge tone="primary">
-                            Car recommendation
-                        </Badge>
-
-                        <span className="caption">
-                            {new Intl.DateTimeFormat('en-GB', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                            }).format(new Date(recommendation.createdAt))}
-                        </span>
-                    </div>
-
-                    <div className="mt-5">
+        <section aria-labelledby="advisor-recent-title">
+            <GlassPanel variant="solid">
+                <h2 id="advisor-recent-title" className="section-title flex items-center gap-3">
+                    <History className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                    Latest saved advice
+                </h2>
+                {recommendation ? (
+                    <div className="mt-4 space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone="primary">{recommendationLabels[recommendation.type]}</Badge>
+                            {recommendation.carName ? <span className="caption">{recommendation.carName}</span> : null}
+                        </div>
                         <RecommendationContent content={recommendation.content} />
                     </div>
-                </div>
-            )}
-        </GlassPanel>
+                ) : <p className="body-text mt-3">Your first recommendation will appear here after you generate it.</p>}
+            </GlassPanel>
+        </section>
     );
 }

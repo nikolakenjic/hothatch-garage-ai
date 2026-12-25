@@ -35,7 +35,7 @@ export default function GeneratedRecommendationContent({
                 </Link>
             </Button>
 
-            <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted/40 p-5">
+            <div className="min-w-0 rounded-xl border border-border-subtle bg-surface-muted/40 p-3 sm:p-5">
                 <RecommendationMarkdown content={content} />
             </div>
         </div>

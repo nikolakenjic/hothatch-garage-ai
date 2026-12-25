@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {Badge} from '@/components/ui/badge';
 import {Bot, CalendarDays, CarFront} from 'lucide-react';
 
@@ -32,8 +33,7 @@ export default function RecommendationHistoryList({
                     </h2>
 
                     <p className="body-text mt-2 max-w-md">
-                        Generate your first car recommendation to begin building
-                        your recommendation history.
+                        Generate a car recommendation or use an AI tool on a saved vehicle.
                     </p>
                 </div>
             </GlassPanel>
@@ -56,12 +56,16 @@ export default function RecommendationHistoryList({
                                 </Badge>
 
                                 {recommendation.car ? (
-                                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                                         <CarFront
                                             className="size-3.5"
                                             aria-hidden="true"
                                         />
-                                        Garage vehicle
+                                        {recommendation.carName ? (
+                                            <Link href={`/garage/${recommendation.car}`} className="keyboard-focus rounded text-primary hover:underline [overflow-wrap:anywhere]">
+                                                {recommendation.carName}
+                                            </Link>
+                                        ) : 'Garage vehicle'}
                                     </span>
                                 ) : null}
                             </div>
