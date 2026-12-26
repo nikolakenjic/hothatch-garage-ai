@@ -17,7 +17,7 @@ export default async function DashboardLayout({
         <>
             <SkipToContent />
             <DashboardNavbar initialUser={user} />
-            <div id="main-content" tabIndex={-1} className="scroll-mt-32 outline-none md:scroll-mt-20">
+            <div id="main-content" tabIndex={-1} className="outline-none">
                 {children}
             </div>
         </>

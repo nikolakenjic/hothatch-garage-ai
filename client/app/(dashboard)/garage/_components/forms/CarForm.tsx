@@ -63,7 +63,7 @@ const numberFields = [
     {name: 'torque', label: 'Torque (Nm)', maximum: 3000, placeholder: '380'},
 ] as const;
 
-const inputClassName = 'h-11 border-border-subtle bg-background/70 px-3.5';
+const inputClassName = 'h-11 border-input bg-background/70 px-3.5';
 
 type CarFormProps = {
     car?: Car;
@@ -229,7 +229,7 @@ export default function CarForm({
                                             ref={field.ref}
                                             onBlur={field.onBlur}
                                             {...fieldAria(name)}
-                                            className="h-11 w-full border-border-subtle bg-background/70 data-[size=default]:h-11"
+                                            className="h-11 w-full border-input bg-background/70 data-[size=default]:h-11"
                                         >
                                             <SelectValue />
                                         </SelectTrigger>

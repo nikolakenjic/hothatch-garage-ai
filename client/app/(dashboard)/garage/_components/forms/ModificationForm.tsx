@@ -92,7 +92,7 @@ export default function ModificationForm({
                         maxLength={120}
                         {...register('title')}
                         {...fieldAria('title')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
                 </FormField>
 
@@ -115,7 +115,7 @@ export default function ModificationForm({
                                     ref={field.ref}
                                     onBlur={field.onBlur}
                                     {...fieldAria('category')}
-                                    className="h-11 w-full border-border-subtle bg-background/70 data-[size=default]:h-11"
+                                    className="h-11 w-full border-input bg-background/70 data-[size=default]:h-11"
                                 >
                                     <SelectValue />
                                 </SelectTrigger>
@@ -150,7 +150,7 @@ export default function ModificationForm({
                                     ref={field.ref}
                                     onBlur={field.onBlur}
                                     {...fieldAria('status')}
-                                    className="h-11 w-full border-border-subtle bg-background/70 data-[size=default]:h-11"
+                                    className="h-11 w-full border-input bg-background/70 data-[size=default]:h-11"
                                 >
                                     <SelectValue />
                                 </SelectTrigger>
@@ -183,7 +183,7 @@ export default function ModificationForm({
                         placeholder="Optional"
                         {...register('cost')}
                         {...fieldAria('cost')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
                 </FormField>
             </fieldset>

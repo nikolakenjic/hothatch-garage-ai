@@ -21,7 +21,7 @@ const sections = [
     {id: 'security', label: 'Security'},
 ];
 
-const sectionClass = 'min-w-0 scroll-mt-32 md:scroll-mt-24';
+const sectionClass = 'min-w-0';
 
 export default function SettingsPage() {
     const {user, isLoading} = useAuth();

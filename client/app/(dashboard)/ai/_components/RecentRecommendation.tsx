@@ -18,7 +18,7 @@ export default function RecentRecommendation({recommendation}: {recommendation?:
                     <div className="mt-4 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="primary">{recommendationLabels[recommendation.type]}</Badge>
-                            {recommendation.carName ? <span className="caption">{recommendation.carName}</span> : null}
+                            {recommendation.carName ? <span className="caption min-w-0 [overflow-wrap:anywhere]">{recommendation.carName}</span> : null}
                         </div>
                         <RecommendationContent content={recommendation.content} />
                     </div>

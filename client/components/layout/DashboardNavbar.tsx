@@ -6,7 +6,6 @@ import {useTheme} from 'next-themes';
 import {
     Bot,
     Car,
-    Check,
     ChevronDown,
     LogOut,
     LayoutDashboard,
@@ -22,6 +21,8 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {useAuth} from '@/context/AuthContext';
@@ -59,7 +60,7 @@ export default function DashboardNavbar({initialUser}: {initialUser: AuthUser}) 
     const accountLabel = user.username?.trim() || user.email.split('@')[0];
 
     return (
-        <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
+        <header data-dashboard-header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
             <div className="page-container flex h-16 items-center justify-between gap-3 sm:gap-5">
                 <BrandLink href="/dashboard" />
                 <DashboardLinks pathname={pathname} className="hidden flex-1 md:flex" />
@@ -89,13 +90,13 @@ export default function DashboardNavbar({initialUser}: {initialUser: AuthUser}) 
                             </Button>
                         </DropdownMenuTrigger>
 
-                        <DropdownMenuContent align="end" className="w-64">
+                        <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-1rem)]">
                             <div className="px-2 py-2">
                                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                                     Signed in as
                                 </p>
 
-                                <p className="mt-1 truncate text-sm font-medium text-foreground">
+                                <p className="mt-1 text-sm font-medium text-foreground [overflow-wrap:anywhere]">
                                     {user.email}
                                 </p>
                             </div>
@@ -148,7 +149,7 @@ function DashboardLinks({pathname, className}: {pathname: string; className: str
                         key={href}
                         href={href}
                         aria-current={current}
-                        className="keyboard-focus flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-transparent px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current]:border-primary/25 aria-[current]:bg-primary/10 aria-[current]:text-primary sm:px-3 sm:text-sm"
+                        className="keyboard-focus flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border border-transparent px-1 py-1 text-center text-xs leading-tight font-medium whitespace-normal sm:flex-row sm:gap-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current]:border-primary/25 aria-[current]:bg-primary/10 aria-[current]:text-primary sm:px-3 sm:text-sm"
                     >
                         <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
                         {label}
@@ -192,30 +193,20 @@ function ThemeMenu({currentTheme, setTheme}: ThemeMenuProps) {
                     className="relative size-11"
                     aria-label="Change theme"
                 >
-                    <Sun className="size-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
-                    <Moon className="absolute size-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+                    <Sun className="size-4 rotate-0 scale-100 transition-all motion-reduce:transition-none dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+                    <Moon className="absolute size-4 rotate-90 scale-0 transition-all motion-reduce:transition-none dark:rotate-0 dark:scale-100" aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-40">
-                {themeOptions.map((option) => {
-                    const Icon = option.icon;
-                    const isSelected = currentTheme === option.value;
-
-                    return (
-                        <DropdownMenuItem
-                            key={option.value}
-                            onClick={() => setTheme(option.value)}
-                            className="gap-2"
-                        >
+            <DropdownMenuContent align="end" className="w-40" aria-label="Theme">
+                <DropdownMenuRadioGroup value={currentTheme} onValueChange={setTheme}>
+                    {themeOptions.map(({value, label, icon: Icon}) => (
+                        <DropdownMenuRadioItem key={value} value={value} className="min-h-11 gap-2">
                             <Icon className="size-4" aria-hidden="true" />
-
-                            <span className="flex-1">{option.label}</span>
-
-                            {isSelected ? <Check className="size-3.5" aria-hidden="true" /> : null}
-                        </DropdownMenuItem>
-                    );
-                })}
+                            {label}
+                        </DropdownMenuRadioItem>
+                    ))}
+                </DropdownMenuRadioGroup>
             </DropdownMenuContent>
         </DropdownMenu>
     );
