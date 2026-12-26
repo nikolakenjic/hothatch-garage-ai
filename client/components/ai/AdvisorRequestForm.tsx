@@ -21,7 +21,7 @@ const vehicleRequests = {
     'cost-analysis': (id: string, {budget, goal}: AdvisorInputs) => AiService.costAnalysis(id, {budget, goal}),
 };
 
-const textFieldStyle = 'w-full rounded-lg border border-input bg-background/70 px-3 text-sm';
+const textFieldStyle = 'w-full rounded-lg border border-input bg-background/70 px-3 text-base md:text-sm';
 const emptyInputs: AdvisorInputs = {budget: '', fuel: '', use: '', goal: ''};
 
 export default function AdvisorRequestForm(props: Props) {

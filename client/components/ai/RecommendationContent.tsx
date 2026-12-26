@@ -22,7 +22,7 @@ export default function RecommendationContent({content}: RecommendationContentPr
                     <span className="group-open:hidden">Read full recommendation</span>
                     <span className="hidden group-open:inline">Collapse recommendation</span>
                     <ChevronDown
-                        className="size-4 shrink-0 transition-transform group-open:rotate-180"
+                        className="size-4 shrink-0 motion-safe:transition-transform group-open:rotate-180"
                         aria-hidden="true"
                     />
                 </summary>

@@ -83,7 +83,7 @@ export default async function VehicleAIHistoryPage({
                             <h1 className="page-title mt-2 [overflow-wrap:anywhere]">
                                 AI history for {vehicleName}
                             </h1>
-                            <p className="body-text mt-3">
+                            <p className="body-text mt-3 [overflow-wrap:anywhere]">
                                 Saved build plans, upgrade advice, build reviews
                                 and cost analyses for your {car.brand} {car.model}
                                 {' '}({car.year}).

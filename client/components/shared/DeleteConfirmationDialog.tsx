@@ -62,13 +62,13 @@ export default function DeleteConfirmationDialog({
                     onEscapeKeyDown={(event) => {
                         if (deletingRef.current) event.preventDefault();
                     }}
-                    className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl"
+                    className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background shadow-xl"
                 >
-                    <div className="min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6">
+                    <div className="min-w-0 shrink-0 p-5 sm:p-6">
                         <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                             <Trash2 className="size-5" aria-hidden="true" />
                         </div>
-                        <AlertDialog.Title className="text-xl font-semibold text-foreground">
+                        <AlertDialog.Title className="text-xl font-semibold text-foreground [overflow-wrap:anywhere]">
                             {title}
                         </AlertDialog.Title>
                         <AlertDialog.Description className="mt-3 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]">
@@ -91,13 +91,13 @@ export default function DeleteConfirmationDialog({
                                 type="button"
                                 variant="destructive"
                                 disabled={isDeleting}
-                                className="h-11"
+                                className="h-auto min-h-11 whitespace-normal [overflow-wrap:anywhere]"
                                 onClick={(event) => {
                                     event.preventDefault();
                                     void handleConfirm();
                                 }}
                             >
-                                {isDeleting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+                                {isDeleting ? <LoaderCircle className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : null}
                                 {isDeleting ? 'Deleting...' : confirmLabel}
                             </Button>
                         </AlertDialog.Action>

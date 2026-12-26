@@ -103,7 +103,7 @@ export default function ChangePasswordForm() {
                                 : undefined
                         }
                         {...register('currentPassword')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
                 </FormField>
 
@@ -125,7 +125,7 @@ export default function ChangePasswordForm() {
                                     : undefined
                             }
                             {...register('newPassword')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
 
@@ -145,7 +145,7 @@ export default function ChangePasswordForm() {
                                     : undefined
                             }
                             {...register('confirmPassword')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
                 </div>
@@ -167,7 +167,7 @@ export default function ChangePasswordForm() {
                         {isSubmitting ? (
                             <>
                                 <LoaderCircle
-                                    className="size-4 animate-spin"
+                                    className="size-4 motion-safe:animate-spin"
                                     aria-hidden="true"
                                 />
                                 Changing password...

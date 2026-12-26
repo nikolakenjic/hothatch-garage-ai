@@ -102,7 +102,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                                 errors.displayName ? 'display-name-error' : undefined
                             }
                             {...register('displayName')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
 
@@ -120,7 +120,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                                 errors.username ? 'username-error' : undefined
                             }
                             {...register('username')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
                 </div>
@@ -141,7 +141,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                                 : 'avatar-url-help'
                         }
                         {...register('avatarUrl')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
                     <p
                         id="avatar-url-help"
@@ -160,7 +160,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         aria-invalid={Boolean(errors.bio)}
                         aria-describedby={errors.bio ? 'bio-error' : undefined}
                         {...register('bio')}
-                        className="flex w-full resize-y rounded-lg border border-border-subtle bg-background/70 px-3.5 py-3 text-sm shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
+                        className="flex w-full resize-y rounded-lg border border-input bg-background/70 px-3.5 py-3 text-base shadow-xs keyboard-focus placeholder:text-muted-foreground md:text-sm"
                     />
                 </FormField>
 

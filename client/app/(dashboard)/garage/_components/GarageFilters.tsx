@@ -19,7 +19,7 @@ export const sortOptions = [
 ] as const satisfies readonly {value: GarageSort; label: string}[];
 
 const selectClass =
-    'keyboard-focus h-11 w-full rounded-lg border border-input bg-background px-2.5 text-sm text-foreground';
+    'keyboard-focus h-11 w-full rounded-lg border border-input bg-background px-2.5 text-base text-foreground md:text-sm';
 
 export default function GarageFilters({
     query,
@@ -58,7 +58,7 @@ export default function GarageFilters({
                     <FilterSelect name="fuelType" label="Fuel" value={query.fuelType} options={fuelTypes} />
                     <FilterSelect name="transmission" label="Transmission" value={query.transmission} options={transmissionTypes} />
                     <FilterSelect name="drivetrain" label="Drivetrain" value={query.drivetrain} options={drivetrainTypes} />
-                    <div className="min-w-0 space-y-1.5">
+                    <div className="col-span-2 min-w-0 space-y-1.5 sm:col-span-1">
                         <Label htmlFor="garage-sort">Sort by</Label>
                         <select id="garage-sort" name="sort" className={selectClass} defaultValue={query.sort ?? 'recent'}>
                             {sortOptions.map(({value, label}) => <option key={value} value={value}>{label}</option>)}

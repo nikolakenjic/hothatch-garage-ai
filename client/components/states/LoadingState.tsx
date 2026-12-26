@@ -23,7 +23,7 @@ export default function LoadingState({
         >
             <div className="flex size-11 items-center justify-center rounded-xl border border-border-subtle bg-surface-elevated shadow-sm">
                 <LoaderCircle
-                    className="size-5 animate-spin text-primary"
+                    className="size-5 text-primary motion-safe:animate-spin"
                     aria-hidden="true"
                 />
             </div>

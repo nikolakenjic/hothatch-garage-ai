@@ -5,6 +5,7 @@ import type {ReactNode} from 'react';
 
 import {PageContainer} from '@/components/layout';
 import BrandLink from '@/components/layout/BrandLink';
+import SkipToContent from '@/components/layout/SkipToContent';
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
 
@@ -22,6 +23,7 @@ export default function AuthLayout({children, card, usesAccountEmail = false}: A
 
     return (
         <main className="page-shell bg-linear-to-br from-primary/8 via-background to-background">
+            <SkipToContent />
             <PageContainer className="flex min-h-screen flex-col">
                 <header className="flex min-h-18 items-center justify-between gap-3 border-b border-border-subtle py-3">
                     <BrandLink />
@@ -44,7 +46,7 @@ export default function AuthLayout({children, card, usesAccountEmail = false}: A
                         />
                     </div>
 
-                    <GlassPanel variant="solid" padding="lg" className="mx-auto w-full max-w-lg lg:max-w-none">
+                    <GlassPanel id="main-content" tabIndex={-1} variant="solid" padding="lg" className="mx-auto w-full max-w-lg lg:max-w-none">
                         <header className="mb-6 space-y-2">
                             <h1 className="page-title">{card.title}</h1>
                             <p className="body-text">{card.description}</p>

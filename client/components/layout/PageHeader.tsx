@@ -25,7 +25,7 @@ export default function PageHeader({
             {...props}
         >
             <div className="min-w-0 max-w-3xl space-y-3">
-                {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+                {eyebrow ? <p className="eyebrow [overflow-wrap:anywhere]">{eyebrow}</p> : null}
 
                 <div className="space-y-2">
                     <h1 className="page-title [overflow-wrap:anywhere]">{title}</h1>

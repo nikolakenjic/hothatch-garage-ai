@@ -63,7 +63,7 @@ export default function AuthForm<T extends FieldValues>({
                             ? `${field.name}-error`
                             : undefined,
                         className:
-                            'h-11 border-border-subtle bg-background/70 px-3.5 shadow-xs transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-muted-foreground/70 hover:border-border-strong',
+                            'h-11 border-input bg-background/70 px-3.5 shadow-xs motion-safe:transition-colors hover:border-primary',
                     };
 
                     return (
