@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {googleErrorUrl} from '@/lib/auth/google-feedback';
 import * as oidc from 'openid-client';
 
 import {getGoogleConfiguration, getGoogleRedirectUri} from '@/lib/auth/google';
@@ -10,7 +11,15 @@ import {
 
 export const runtime = 'nodejs';
 
-export async function GET() {
+export async function GET(request: Request) {
+    try {
+        return await startGoogleSignIn();
+    } catch {
+        return NextResponse.redirect(googleErrorUrl(request.url, 'unavailable'));
+    }
+}
+
+async function startGoogleSignIn() {
     const configuration = await getGoogleConfiguration();
 
     const state = oidc.randomState();

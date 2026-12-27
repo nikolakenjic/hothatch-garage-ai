@@ -9,20 +9,17 @@ import {KeyRound, LoaderCircle, Save} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
 import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
+import PasswordInput from '@/components/auth/PasswordInput';
 import {Label} from '@/components/ui/label';
 import {getErrorMessage} from '@/lib/errors';
 import UserService from '@/services/user.service';
+import {passwordPolicySchema} from '@/lib/validations/auth';
 
 const changePasswordSchema = z
     .object({
-        currentPassword: z
-            .string()
-            .min(6, 'Current password must contain at least 6 characters'),
+        currentPassword: z.string().min(1, 'Current password is required'),
 
-        newPassword: z
-            .string()
-            .min(6, 'New password must contain at least 6 characters'),
+        newPassword: passwordPolicySchema,
 
         confirmPassword: z.string().min(1, 'Please confirm your new password'),
     })
@@ -76,9 +73,7 @@ export default function ChangePasswordForm() {
                 </div>
 
                 <div>
-                    <p className="eyebrow">Security</p>
-
-                    <h2 className="section-title mt-2">Change password</h2>
+                    <h2 className="section-title">Change password</h2>
 
                     <p className="body-text mt-2">
                         Use your current password to protect this account with a
@@ -97,9 +92,9 @@ export default function ChangePasswordForm() {
                     label="Current password"
                     error={errors.currentPassword?.message}
                 >
-                    <Input
+                    <PasswordInput
                         id="current-password"
-                        type="password"
+                        label="Current password"
                         autoComplete="current-password"
                         aria-invalid={Boolean(errors.currentPassword)}
                         aria-describedby={
@@ -108,7 +103,7 @@ export default function ChangePasswordForm() {
                                 : undefined
                         }
                         {...register('currentPassword')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
                 </FormField>
 
@@ -118,9 +113,10 @@ export default function ChangePasswordForm() {
                         label="New password"
                         error={errors.newPassword?.message}
                     >
-                        <Input
+                        <PasswordInput
                             id="new-password"
-                            type="password"
+                            label="New password"
+                            showRequirements
                             autoComplete="new-password"
                             aria-invalid={Boolean(errors.newPassword)}
                             aria-describedby={
@@ -129,7 +125,7 @@ export default function ChangePasswordForm() {
                                     : undefined
                             }
                             {...register('newPassword')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
 
@@ -138,9 +134,9 @@ export default function ChangePasswordForm() {
                         label="Confirm new password"
                         error={errors.confirmPassword?.message}
                     >
-                        <Input
+                        <PasswordInput
                             id="confirm-password"
-                            type="password"
+                            label="Confirm new password"
                             autoComplete="new-password"
                             aria-invalid={Boolean(errors.confirmPassword)}
                             aria-describedby={
@@ -149,15 +145,16 @@ export default function ChangePasswordForm() {
                                     : undefined
                             }
                             {...register('confirmPassword')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
                 </div>
 
                 <div className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4">
                     <p className="text-sm leading-6 text-muted-foreground">
-                        Changing your password invalidates existing refresh
-                        sessions on other devices.
+                        After you change your password, you’ll need to sign in
+                        again on all devices. Existing access can last up to
+                        15 minutes.
                     </p>
                 </div>
 
@@ -165,12 +162,12 @@ export default function ChangePasswordForm() {
                     <Button
                         type="submit"
                         disabled={isSubmitting || !isDirty}
-                        className="font-semibold"
+                        className="h-auto min-h-11 w-full whitespace-normal py-3 font-semibold sm:w-auto"
                     >
                         {isSubmitting ? (
                             <>
                                 <LoaderCircle
-                                    className="size-4 animate-spin"
+                                    className="size-4 motion-safe:animate-spin"
                                     aria-hidden="true"
                                 />
                                 Changing password...

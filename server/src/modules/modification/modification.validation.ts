@@ -19,13 +19,18 @@ const modificationStatusSchema = z.enum([
     'removed',
 ]);
 
+const modificationCostSchema = z
+    .number()
+    .min(0, 'Cost cannot be negative')
+    .multipleOf(0.01, 'Cost must have at most two decimal places');
+
 export const createModificationSchema = z.object({
     title: z.string().trim().min(1, 'Title is required').max(120),
     description: z.string().trim().max(1000).optional(),
     category: modificationCategorySchema,
     status: modificationStatusSchema.optional(),
-    cost: z.number().min(0, 'Cost must be positive').optional(),
-    installedAt: z.coerce.date().optional(),
+    cost: modificationCostSchema.optional(),
+    installedAt: z.string().pipe(z.coerce.date()).optional(),
     brand: z.string().trim().max(80).optional(),
     partNumber: z.string().trim().max(80).optional(),
     mileage: z.number().min(0).optional(),
@@ -34,6 +39,9 @@ export const createModificationSchema = z.object({
 
 export const updateModificationSchema = createModificationSchema
     .partial()
+    .extend({
+        cost: modificationCostSchema.nullable().optional(),
+    })
     .refine(
         (data) => Object.values(data).some((value) => value !== undefined),
         {

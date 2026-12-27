@@ -1,3 +1,5 @@
+import type {CarPhotoMetadata} from './car';
+
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 export type UserPreferences = {
@@ -14,6 +16,8 @@ export type User = {
     id: string;
     email: string;
     isEmailVerified: boolean;
+    canChangePassword: boolean;
+    primaryCarId?: string | null;
     username?: string;
     displayName?: string;
     bio?: string;
@@ -26,9 +30,9 @@ export type User = {
 
 export type UpdateProfileInput = {
     username?: string;
-    displayName?: string;
-    bio?: string;
-    avatarUrl?: string;
+    displayName?: string | null;
+    bio?: string | null;
+    avatarUrl?: string | null;
 };
 
 export type UpdateSettingsInput = {
@@ -44,7 +48,8 @@ export type ChangePasswordInput = {
 export type UserStats = {
     totalCars: number;
     totalModifications: number;
-    totalMoneySpent: number;
+    totalRecordedCost: number;
+    recordedCostCount?: number;
 };
 
 export type PublicProfile = {
@@ -68,14 +73,11 @@ export type PublicCar = {
     torque?: number;
     transmission?: string;
     drivetrain?: string;
+    photo?: CarPhotoMetadata;
     createdAt: string;
 };
 
-export type PublicProfileStats = {
-    totalCars: number;
-    totalModifications: number;
-    totalMoneySpent: number;
-};
+export type PublicProfileStats = UserStats;
 
 export type PublicProfileResponse = {
     message: string;

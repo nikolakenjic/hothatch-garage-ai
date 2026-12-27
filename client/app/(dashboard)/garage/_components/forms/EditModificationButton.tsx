@@ -1,38 +1,29 @@
 'use client';
 
-import {useState} from 'react';
+import FormDialog from '@/components/shared/FormDialog';
 import {Button} from '@/components/ui/button';
-import EditModificationForm from './EditModificationForm';
-import {Modification} from '@/types/modification';
+import type {Modification} from '@/types/modification';
 
-type Props = {
+import EditModificationForm from './EditModificationForm';
+
+type EditModificationButtonProps = {
     mod: Modification;
 };
 
-export default function EditModificationButton({mod}: Props) {
-    const [isEditing, setIsEditing] = useState(false);
-
-    if (isEditing) {
-        return (
-            <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-white/5 dark:bg-white/[0.03]">
-                <EditModificationForm
-                    mod={mod}
-                    onSuccess={() => setIsEditing(false)}
-                />
-                <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="mt-2 text-sm text-zinc-400 hover:text-zinc-600"
-                >
-                    Cancel
-                </button>
-            </div>
-        );
-    }
-
+export default function EditModificationButton({mod}: EditModificationButtonProps) {
     return (
-        <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-            Edit
-        </Button>
+        <FormDialog
+            title="Edit modification"
+            description={`Update the details and current status of ${mod.title}.`}
+            trigger={
+                <Button type="button" variant="outline" size="sm" className="h-11 sm:h-9" aria-label={`Edit ${mod.title}`}>
+                    Edit
+                </Button>
+            }
+        >
+            {({onSuccess, onSavingChange}) => (
+                <EditModificationForm mod={mod} onSuccess={onSuccess} onSavingChange={onSavingChange} />
+            )}
+        </FormDialog>
     );
 }

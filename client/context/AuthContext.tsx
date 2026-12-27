@@ -1,9 +1,9 @@
 'use client';
 
-import {createContext, useContext, useEffect, useState} from 'react';
+import {createContext, useContext, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {toast} from 'sonner';
-import {isUnauthorizedError} from '@/lib/errors';
+import {DEFAULT_AUTHENTICATED_PATH} from '@/lib/auth/navigation';
 
 import {AuthUser} from '@/types/auth';
 import {LoginInput, RegisterInput} from '@/lib/validations/auth';
@@ -11,41 +11,33 @@ import AuthService from '@/services/auth.service';
 
 type AuthContextType = {
     user: AuthUser | null;
-    isLoading: boolean;
     login: (data: LoginInput) => Promise<void>;
     register: (data: RegisterInput) => Promise<void>;
     logout: () => Promise<void>;
     updateUser: (user: AuthUser) => void;
+    clearUser: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({children}: {children: React.ReactNode}) {
+export function AuthProvider({
+    children,
+    initialUser = null,
+}: {
+    children: React.ReactNode;
+    initialUser?: AuthUser | null;
+}) {
     const router = useRouter();
 
-    const [user, setUser] = useState<AuthUser | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [session, setSession] = useState({serverUser: initialUser, user: initialUser});
 
-    useEffect(() => {
-        const restoreUser = async () => {
-            try {
-                const response = await AuthService.getClientMe();
-                setUser(response.user);
-            } catch (error) {
-                if (isUnauthorizedError(error)) {
-                    setUser(null);
-                    return;
-                }
+    if (session.serverUser !== initialUser) {
+        setSession({serverUser: initialUser, user: initialUser});
+    }
 
-                console.error('Failed to restore authenticated user:', error);
-                setUser(null);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        void restoreUser();
-    }, []);
+    const updateUser = (user: AuthUser | null) => {
+        setSession({serverUser: initialUser, user});
+    };
 
     const register = async (data: RegisterInput) => {
         const response = await AuthService.register(data);
@@ -54,39 +46,48 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
             toast.success(
                 'Account created. Check your email to verify your account.',
             );
+            router.replace('/login');
         } else {
             toast.warning(
-                'Account created, but the verification email could not be sent. You can request a new one.',
+                'Account created. We couldn’t send the verification email. Request a new link here.',
             );
+            router.replace('/resend-verification');
         }
-
-        router.replace('/login');
     };
 
     const login = async (data: LoginInput) => {
-        const response = await AuthService.login(data);
+        await AuthService.login(data);
 
-        setUser(response.user);
         toast.success('Welcome back!');
-        router.replace('/garage');
-    };
-
-    const updateUser = (updatedUser: AuthUser) => {
-        setUser(updatedUser);
+        router.replace(DEFAULT_AUTHENTICATED_PATH);
     };
 
     const logout = async () => {
         try {
             await AuthService.logout();
-        } finally {
-            setUser(null);
-            router.replace('/login');
+        } catch {
+            toast.error('Could not sign out. Please try again.');
+            return;
         }
+
+        updateUser(null);
+        router.replace('/login');
+    };
+
+    const clearUser = () => {
+        updateUser(null);
     };
 
     return (
         <AuthContext.Provider
-            value={{user, isLoading, login, register, updateUser, logout}}
+            value={{
+                user: session.user,
+                login,
+                register,
+                updateUser,
+                logout,
+                clearUser,
+            }}
         >
             {children}
         </AuthContext.Provider>

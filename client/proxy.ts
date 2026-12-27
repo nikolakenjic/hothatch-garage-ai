@@ -12,7 +12,10 @@ export function proxy(request: NextRequest) {
     }
 
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set('x-current-path', request.nextUrl.pathname);
+    requestHeaders.set(
+        'x-current-path',
+        `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    );
 
     return NextResponse.next({
         request: {
@@ -22,5 +25,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/garage/:path*', '/ai/:path*', '/settings/:path*'],
+    matcher: ['/dashboard/:path*', '/garage/:path*', '/ai/:path*', '/settings/:path*'],
 };

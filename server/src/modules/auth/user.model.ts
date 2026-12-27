@@ -25,6 +25,7 @@ export interface IUser {
     displayName?: string;
     bio?: string;
     avatarUrl?: string;
+    primaryCarId?: mongoose.Types.ObjectId | null;
     preferences?: IUserPreferences;
     privacy?: IUserPrivacy;
     createdAt: Date;
@@ -91,6 +92,10 @@ const userSchema = new Schema<IUser>(
         avatarUrl: {
             type: String,
         },
+        primaryCarId: {
+            type: Schema.Types.ObjectId,
+            ref: 'Car',
+        },
         preferences: {
             theme: {
                 type: String,
@@ -129,6 +134,15 @@ userSchema.index(
 );
 
 userSchema.pre('validate', function () {
+    // Normal queries omit authentication fields; validate them only on creation or change.
+    if (
+        !this.isNew &&
+        !this.isModified('passwordHash') &&
+        !this.isModified('googleSub')
+    ) {
+        return;
+    }
+
     if (!this.passwordHash && !this.googleSub) {
         this.invalidate(
             'passwordHash',

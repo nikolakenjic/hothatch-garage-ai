@@ -14,29 +14,6 @@ type VerifyEmailClientProps = {
     token: string | null;
 };
 
-const hero = {
-    title: 'Almost there.',
-    highlight: 'Verify your account.',
-    description:
-        'Confirm your email address to finish setting up your HotHatch Garage account.',
-    features: [
-        {
-            title: 'Secure your account',
-            description:
-                'Email verification helps protect access to your garage.',
-        },
-        {
-            title: 'Keep recovery available',
-            description:
-                'A verified email makes account recovery more reliable.',
-        },
-        {
-            title: 'Finish your setup',
-            description: 'Verify once and continue building your garage.',
-        },
-    ],
-};
-
 export default function VerifyEmailClient({token}: VerifyEmailClientProps) {
     const [status, setStatus] = useState<VerificationStatus>('loading');
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -64,9 +41,7 @@ export default function VerifyEmailClient({token}: VerifyEmailClientProps) {
     if (status === 'loading') {
         return (
             <AuthLayout
-                hero={hero}
                 card={{
-                    eyebrow: 'Email verification',
                     title: 'Verifying your email',
                     description: 'We are checking your verification link.',
                 }}
@@ -86,9 +61,7 @@ export default function VerifyEmailClient({token}: VerifyEmailClientProps) {
     if (status === 'success') {
         return (
             <AuthLayout
-                hero={hero}
                 card={{
-                    eyebrow: 'Verification complete',
                     title: 'Email verified',
                     description:
                         'Your email address has been verified successfully.',
@@ -110,9 +83,7 @@ export default function VerifyEmailClient({token}: VerifyEmailClientProps) {
 
     return (
         <AuthLayout
-            hero={hero}
             card={{
-                eyebrow: 'Verification problem',
                 title: 'Verification failed',
                 description: 'We could not verify your email with this link.',
             }}

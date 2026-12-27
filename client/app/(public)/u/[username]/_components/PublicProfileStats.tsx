@@ -1,53 +1,32 @@
+import {CarFront, Wallet, Wrench} from 'lucide-react';
+
 import GlassPanel from '@/components/shared/GlassPanel';
-import {PublicProfileStats as PublicProfileStatsType} from '@/types/user';
+import {formatEuro} from '@/lib/currency';
+import type {PublicProfileStats as ProfileStats} from '@/types/user';
 
-type Props = {
-    stats: PublicProfileStatsType | null;
-};
-
-export default function PublicProfileStats({stats}: Props) {
-    if (!stats) {
-        return (
-            <GlassPanel>
-                <h2 className="section-title">Statistics</h2>
-
-                <p className="body-text mt-2">
-                    This user has chosen to keep their garage statistics
-                    private.
-                </p>
-            </GlassPanel>
-        );
-    }
+export default function PublicProfileStats({stats}: {stats: ProfileStats}) {
+    const hasCosts = (stats.recordedCostCount ?? (stats.totalRecordedCost > 0 ? 1 : 0)) > 0;
+    const metrics = [
+        {label: 'Vehicles', value: stats.totalCars, icon: CarFront},
+        {label: 'Modifications', value: stats.totalModifications, icon: Wrench},
+        {label: 'Recorded cost', value: hasCosts ? formatEuro(stats.totalRecordedCost) : '—', icon: Wallet},
+    ];
 
     return (
-        <GlassPanel>
-            <h2 className="section-title">Statistics</h2>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Vehicles</p>
-
-                    <p className="mt-3 text-3xl font-black">
-                        {stats.totalCars}
-                    </p>
-                </div>
-
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Modifications</p>
-
-                    <p className="mt-3 text-3xl font-black">
-                        {stats.totalModifications}
-                    </p>
-                </div>
-
-                <div className="rounded-xl border border-border-subtle bg-surface-muted p-5">
-                    <p className="eyebrow">Money invested</p>
-
-                    <p className="mt-3 text-3xl font-black">
-                        €{stats.totalMoneySpent.toLocaleString()}
-                    </p>
-                </div>
-            </div>
-        </GlassPanel>
+        <section aria-labelledby="garage-stats-title" className="space-y-3">
+            <h2 id="garage-stats-title" className="section-title">Garage statistics</h2>
+            <dl className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+                {metrics.map(({label, value, icon: Icon}) => (
+                    <GlassPanel key={label} variant="solid" padding="sm" className="min-w-0">
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                            {label}
+                        </dt>
+                        <dd className="mt-2 font-heading text-2xl font-semibold tabular-nums [overflow-wrap:anywhere]">{value}</dd>
+                    </GlassPanel>
+                ))}
+            </dl>
+            <p className="caption">Recorded cost includes planned modifications.</p>
+        </section>
     );
 }

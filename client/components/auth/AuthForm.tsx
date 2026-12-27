@@ -1,5 +1,7 @@
 'use client';
 
+import {LoaderCircle} from 'lucide-react';
+import PasswordInput from '@/components/auth/PasswordInput';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -9,6 +11,7 @@ export type Field<T extends FieldValues> = {
     name: Path<T>;
     label: string;
     type?: 'text' | 'email' | 'password';
+    autoComplete?: 'current-password' | 'new-password' | 'email';
     placeholder?: string;
 };
 
@@ -47,9 +50,21 @@ export default function AuthForm<T extends FieldValues>({
             className="space-y-5"
             noValidate
         >
-            <div className="space-y-4">
+            <fieldset disabled={isSubmitting} className="space-y-4">
                 {fields.map((field) => {
                     const errorMessage = getFieldError(field.name);
+                    const inputProps = {
+                        ...register(field.name),
+                        id: field.name,
+                        autoComplete: field.autoComplete,
+                        placeholder: field.placeholder,
+                        'aria-invalid': Boolean(errorMessage),
+                        'aria-describedby': errorMessage
+                            ? `${field.name}-error`
+                            : undefined,
+                        className:
+                            'h-11 border-input bg-background/70 px-3.5 shadow-xs motion-safe:transition-colors hover:border-primary',
+                    };
 
                     return (
                         <div key={field.name} className="space-y-2">
@@ -60,19 +75,15 @@ export default function AuthForm<T extends FieldValues>({
                                 {field.label}
                             </Label>
 
-                            <Input
-                                id={field.name}
-                                type={field.type ?? 'text'}
-                                placeholder={field.placeholder}
-                                aria-invalid={Boolean(errorMessage)}
-                                aria-describedby={
-                                    errorMessage
-                                        ? `${field.name}-error`
-                                        : undefined
-                                }
-                                {...register(field.name)}
-                                className="h-11 border-border-subtle bg-background/70 px-3.5 shadow-xs transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-muted-foreground/70 hover:border-border-strong focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
-                            />
+                            {field.type === 'password' ? (
+                                <PasswordInput
+                                    {...inputProps}
+                                    label={field.label}
+                                    showRequirements={field.autoComplete === 'new-password'}
+                                />
+                            ) : (
+                                <Input {...inputProps} type={field.type ?? 'text'} />
+                            )}
 
                             {errorMessage ? (
                                 <p
@@ -86,14 +97,15 @@ export default function AuthForm<T extends FieldValues>({
                         </div>
                     );
                 })}
-            </div>
+            </fieldset>
 
             <Button
                 type="submit"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full font-semibold"
+                className="min-h-12 w-full font-semibold"
             >
+                {isSubmitting ? <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
                 {isSubmitting ? submitLoadingText : submitText}
             </Button>
 

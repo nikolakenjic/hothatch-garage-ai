@@ -1,4 +1,5 @@
 import BaseService from '@/lib/api/base.service';
+import type {ModificationSummary} from '@/lib/modification-summary';
 import {
     Modification,
     CreateModificationInput,
@@ -21,8 +22,32 @@ type ModificationResponse = {
     };
 };
 
+type SummaryResponse = {
+    data: {summary: ModificationSummary};
+};
+
+type RecentModificationsResponse = {
+    data: {recentModifications: Modification[]};
+};
+
 export default class ModificationService {
     static readonly ENDPOINT = '/modifications';
+
+    static async getSummary(config?: AxiosRequestConfig): Promise<ModificationSummary> {
+        const response = await BaseService.get<SummaryResponse>(
+            `${this.ENDPOINT}/summary`,
+            config,
+        );
+        return response.data.summary;
+    }
+
+    static async getRecent(config?: AxiosRequestConfig): Promise<Modification[]> {
+        const response = await BaseService.get<RecentModificationsResponse>(
+            `${this.ENDPOINT}/recent`,
+            config,
+        );
+        return response.data.recentModifications;
+    }
 
     static async getModifications(
         carId: string,

@@ -6,6 +6,7 @@ import {
     deleteAccountService,
     getPublicProfileService,
     getUserStatsService,
+    updatePrimaryCarService,
     updateProfileService,
     updateSettingsService,
 } from './user.service';
@@ -13,6 +14,7 @@ import {getUserId} from '../../utils/getUser';
 import {toUserResponse} from './user.mapper';
 import type {
     ChangePasswordInput,
+    UpdatePrimaryCarInput,
     UpdateProfileInput,
     UpdateSettingsInput,
 } from './user.validation';
@@ -80,6 +82,13 @@ export const getPublicProfile = catchAsync(
             stats: result.stats,
             cars: result.cars,
         });
+    },
+);
+
+export const updatePrimaryCar = catchAsync(
+    async (req: Request<{}, {}, UpdatePrimaryCarInput>, res: Response) => {
+        const primaryCarId = await updatePrimaryCarService(getUserId(req), req.body);
+        res.status(OK).json({primaryCarId});
     },
 );
 

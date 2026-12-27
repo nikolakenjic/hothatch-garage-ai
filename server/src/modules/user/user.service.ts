@@ -3,13 +3,16 @@ import {AppError} from '../../utils/AppError';
 import {User} from '../auth/user.model';
 import bcrypt from 'bcryptjs';
 import {Car} from '../car/car.model';
+import {CarPhoto} from '../car/car-photo.model';
 import {Modification} from '../modification/modification.model';
+import {getModificationStatsForCars} from '../modification/modification.stats';
 import {AIRecommendation} from '../ai/ai.model';
 import {Session} from '../auth/session.model';
 import {BCRYPT_SALT_ROUNDS} from '../../constants/auth.constants';
 import {NOT_FOUND, UNAUTHORIZED, CONFLICT} from '../../constants/http';
 import type {
     ChangePasswordInput,
+    UpdatePrimaryCarInput,
     UpdateProfileInput,
     UpdateSettingsInput,
 } from './user.validation';
@@ -19,22 +22,21 @@ export const updateProfileService = async (
     userId: string,
     input: UpdateProfileInput,
 ) => {
-    const update: Partial<UpdateProfileInput> = {};
+    const update: Record<string, string> = {};
+    const unset: Record<string, 1> = {};
 
     if (input.username !== undefined) {
         update.username = input.username.toLowerCase();
     }
 
-    if (input.displayName !== undefined) {
-        update.displayName = input.displayName;
-    }
+    for (const field of ['displayName', 'bio', 'avatarUrl'] as const) {
+        const value = input[field];
 
-    if (input.bio !== undefined) {
-        update.bio = input.bio;
-    }
-
-    if (input.avatarUrl !== undefined) {
-        update.avatarUrl = input.avatarUrl;
+        if (value === null) {
+            unset[field] = 1;
+        } else if (value !== undefined) {
+            update[field] = value;
+        }
     }
 
     if (input.username) {
@@ -48,14 +50,20 @@ export const updateProfileService = async (
         }
     }
 
-    const user = await User.findByIdAndUpdate(
-        userId,
-        {$set: update},
-        {
-            new: true,
-            runValidators: true,
-        },
-    ).select('-__v');
+    const operations: Record<string, unknown> = {};
+
+    if (Object.keys(update).length > 0) {
+        operations.$set = update;
+    }
+
+    if (Object.keys(unset).length > 0) {
+        operations.$unset = unset;
+    }
+
+    const user = await User.findByIdAndUpdate(userId, operations, {
+        returnDocument: 'after',
+        runValidators: true,
+    }).select('+passwordHash');
 
     if (!user) {
         throw new AppError('User not found', NOT_FOUND);
@@ -104,6 +112,9 @@ export const changePasswordService = async (
                 BCRYPT_SALT_ROUNDS,
             );
 
+            user.passwordResetTokenHash = undefined;
+            user.passwordResetExpires = undefined;
+
             await user.save({session});
 
             await Session.deleteMany({user: userId}, {session});
@@ -144,6 +155,7 @@ export const deleteAccountService = async (userId: string) => {
             await Session.deleteMany({user: userId}, {session});
 
             await Car.deleteMany({user: userId}, {session});
+            await CarPhoto.deleteMany({_id: {$in: carIds}}, {session});
 
             await User.deleteOne({_id: userId}, {session});
         });
@@ -157,25 +169,15 @@ export const getUserStatsService = async (userId: string) => {
 
     const carIds = cars.map((car) => car._id);
 
-    const [modificationStats] = await Modification.aggregate([
-        {
-            $match: {
-                car: {$in: carIds},
-            },
-        },
-        {
-            $group: {
-                _id: null,
-                totalModifications: {$sum: 1},
-                totalMoneySpent: {$sum: {$ifNull: ['$cost', 0]}},
-            },
-        },
-    ]);
+    const modificationStats = await getModificationStatsForCars(carIds);
 
     return {
         totalCars: cars.length,
-        totalModifications: modificationStats?.totalModifications ?? 0,
-        totalMoneySpent: modificationStats?.totalMoneySpent ?? 0,
+        totalModifications: modificationStats.totalModifications,
+        totalRecordedCost: modificationStats.totalRecordedCost,
+        recordedCostCount: modificationStats.recordedCostCount,
+        // Legacy alias: this total includes all statuses and is not proof of payment.
+        totalMoneySpent: modificationStats.totalRecordedCost,
     };
 };
 
@@ -211,34 +213,24 @@ export const getPublicProfileService = async (username: string) => {
 
     const cars = await Car.find({user: user._id})
         .select(
-            'brand model year nickname fuelType horsepower torque transmission drivetrain createdAt',
+            'brand model year nickname fuelType horsepower torque transmission drivetrain createdAt photo',
         )
         .sort({createdAt: -1})
         .lean();
 
     const carIds = cars.map((car) => car._id);
 
-    const [modificationStats] = await Modification.aggregate([
-        {
-            $match: {
-                car: {$in: carIds},
-            },
-        },
-        {
-            $group: {
-                _id: null,
-                totalModifications: {$sum: 1},
-                totalMoneySpent: {$sum: {$ifNull: ['$cost', 0]}},
-            },
-        },
-    ]);
+    const modificationStats = await getModificationStatsForCars(carIds);
 
     return {
         profile,
         stats: {
             totalCars: cars.length,
-            totalModifications: modificationStats?.totalModifications ?? 0,
-            totalMoneySpent: modificationStats?.totalMoneySpent ?? 0,
+            totalModifications: modificationStats.totalModifications,
+            totalRecordedCost: modificationStats.totalRecordedCost,
+            recordedCostCount: modificationStats.recordedCostCount,
+            // Legacy alias retained for deployed public-profile clients.
+            totalMoneySpent: modificationStats.totalRecordedCost,
         },
         cars: cars.map((car) => ({
             id: car._id.toString(),
@@ -251,9 +243,48 @@ export const getPublicProfileService = async (username: string) => {
             torque: car.torque,
             transmission: car.transmission,
             drivetrain: car.drivetrain,
+            photo: car.photo,
             createdAt: car.createdAt,
         })),
     };
+};
+
+export const updatePrimaryCarService = async (
+    userId: string,
+    {carId}: UpdatePrimaryCarInput,
+) => {
+    const session = await mongoose.startSession();
+
+    try {
+        return await session.withTransaction(async () => {
+            if (carId !== null) {
+                // Write to the owned car so a concurrent deletion must retry one transaction.
+                const car = await Car.findOneAndUpdate(
+                    {_id: carId, user: userId},
+                    {$inc: {__v: 1}},
+                    {session, timestamps: false},
+                ).select('_id');
+
+                if (!car) {
+                    throw new AppError('Car not found', NOT_FOUND);
+                }
+            }
+
+            const user = await User.findByIdAndUpdate(
+                userId,
+                {$set: {primaryCarId: carId}},
+                {session, returnDocument: 'after'},
+            ).select('primaryCarId');
+
+            if (!user) {
+                throw new AppError('User not found', NOT_FOUND);
+            }
+
+            return user.primaryCarId?.toString() ?? null;
+        });
+    } finally {
+        await session.endSession();
+    }
 };
 
 export const updateSettingsService = async (
@@ -283,10 +314,10 @@ export const updateSettingsService = async (
         userId,
         {$set: update},
         {
-            new: true,
+            returnDocument: 'after',
             runValidators: true,
         },
-    ).select(' -__v');
+    ).select('+passwordHash');
 
     if (!user) {
         throw new AppError('User not found', NOT_FOUND);

@@ -4,7 +4,6 @@ import {ReactNode} from 'react';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {useForm} from 'react-hook-form';
 import {toast} from 'sonner';
-import {z} from 'zod';
 import {Save, UserRound} from 'lucide-react';
 
 import GlassPanel from '@/components/shared/GlassPanel';
@@ -13,36 +12,12 @@ import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {useAuth} from '@/context/AuthContext';
 import {getErrorMessage} from '@/lib/errors';
+import {
+    profileSettingsSchema,
+    type ProfileSettingsInput,
+} from '@/lib/validations/profile';
 import UserService from '@/services/user.service';
 import {User} from '@/types/user';
-
-const profileSettingsSchema = z.object({
-    username: z
-        .string()
-        .trim()
-        .min(3, 'Username must be at least 3 characters')
-        .max(30, 'Username must be at most 30 characters')
-        .regex(
-            /^[a-zA-Z0-9_]+$/,
-            'Username can only contain letters, numbers and underscores',
-        )
-        .or(z.literal('')),
-
-    displayName: z
-        .string()
-        .trim()
-        .max(50, 'Display name must be at most 50 characters'),
-
-    bio: z.string().trim().max(300, 'Bio must be at most 300 characters'),
-
-    avatarUrl: z
-        .string()
-        .trim()
-        .url('Avatar must be a valid URL')
-        .or(z.literal('')),
-});
-
-type ProfileSettingsInput = z.infer<typeof profileSettingsSchema>;
 
 type ProfileSettingsFormProps = {
     user: User;
@@ -54,6 +29,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
     const {
         register,
         handleSubmit,
+        reset,
         formState: {errors, isSubmitting, isDirty},
     } = useForm<ProfileSettingsInput>({
         resolver: zodResolver(profileSettingsSchema),
@@ -69,12 +45,20 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
         try {
             const updatedUser = await UserService.updateProfile({
                 username: data.username || undefined,
-                displayName: data.displayName || undefined,
-                bio: data.bio || undefined,
-                avatarUrl: data.avatarUrl || undefined,
+                displayName: data.displayName || null,
+                bio: data.bio || null,
+                avatarUrl: data.avatarUrl || null,
             });
 
             updateUser(updatedUser);
+
+            reset({
+                username: updatedUser.username ?? '',
+                displayName: updatedUser.displayName ?? '',
+                bio: updatedUser.bio ?? '',
+                avatarUrl: updatedUser.avatarUrl ?? '',
+            });
+
             toast.success('Profile updated successfully');
         } catch (error) {
             toast.error(getErrorMessage(error));
@@ -89,13 +73,11 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                 </div>
 
                 <div>
-                    <p className="eyebrow">Public identity</p>
-
-                    <h2 className="section-title mt-2">Profile information</h2>
+                    <h2 id="profile-settings-title" className="section-title">Profile information</h2>
 
                     <p className="body-text mt-2">
                         Manage the information displayed across your account and
-                        future public profile.
+                        public profile.
                     </p>
                 </div>
             </div>
@@ -114,9 +96,13 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         <Input
                             id="display-name"
                             placeholder="Nikola"
+                            maxLength={50}
                             aria-invalid={Boolean(errors.displayName)}
+                            aria-describedby={
+                                errors.displayName ? 'display-name-error' : undefined
+                            }
                             {...register('displayName')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
 
@@ -128,9 +114,13 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         <Input
                             id="username"
                             placeholder="nikola_gtd"
+                            maxLength={30}
                             aria-invalid={Boolean(errors.username)}
+                            aria-describedby={
+                                errors.username ? 'username-error' : undefined
+                            }
                             {...register('username')}
-                            className="h-11 border-border-subtle bg-background/70"
+                            className="h-11 border-input bg-background/70"
                         />
                     </FormField>
                 </div>
@@ -145,9 +135,20 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         type="url"
                         placeholder="https://example.com/avatar.jpg"
                         aria-invalid={Boolean(errors.avatarUrl)}
+                        aria-describedby={
+                            errors.avatarUrl
+                                ? 'avatar-url-help avatar-url-error'
+                                : 'avatar-url-help'
+                        }
                         {...register('avatarUrl')}
-                        className="h-11 border-border-subtle bg-background/70"
+                        className="h-11 border-input bg-background/70"
                     />
+                    <p
+                        id="avatar-url-help"
+                        className="text-sm text-muted-foreground"
+                    >
+                        Use a direct HTTP or HTTPS link to an image.
+                    </p>
                 </FormField>
 
                 <FormField id="bio" label="Bio" error={errors.bio?.message}>
@@ -155,9 +156,11 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         id="bio"
                         rows={5}
                         placeholder="Hot hatch enthusiast focused on clean OEM+ builds."
+                        maxLength={300}
                         aria-invalid={Boolean(errors.bio)}
+                        aria-describedby={errors.bio ? 'bio-error' : undefined}
                         {...register('bio')}
-                        className="flex w-full resize-y rounded-lg border border-border-subtle bg-background/70 px-3.5 py-3 text-sm shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
+                        className="flex w-full resize-y rounded-lg border border-input bg-background/70 px-3.5 py-3 text-base shadow-xs keyboard-focus placeholder:text-muted-foreground md:text-sm"
                     />
                 </FormField>
 
@@ -166,7 +169,7 @@ export default function ProfileSettingsForm({user}: ProfileSettingsFormProps) {
                         type="submit"
                         size="lg"
                         disabled={isSubmitting || !isDirty}
-                        className="font-semibold"
+                        className="w-full font-semibold sm:w-auto"
                     >
                         <Save className="size-4" aria-hidden="true" />
 

@@ -2,8 +2,10 @@ import {z} from 'zod';
 import {objectIdSchema} from '../../validations/common.validation';
 import {AIRecommendationType} from './ai.types';
 
-const requiredString = (message: string, maxLength = 500) =>
-    z.string({error: message}).trim().min(1, message).max(maxLength);
+// Keep in sync with AI_INPUT_LIMIT in the frontend.
+const AI_INPUT_LIMIT = 500;
+const requiredString = (message: string) =>
+    z.string({error: message}).trim().min(1, message).max(AI_INPUT_LIMIT, `Use up to ${AI_INPUT_LIMIT} characters`);
 
 export const recommendCarSchema = z.object({
     budget: requiredString('Budget is required'),

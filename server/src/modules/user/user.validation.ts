@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {passwordPolicySchema} from '../../validations/common.validation';
+import {objectIdSchema, passwordPolicySchema} from '../../validations/common.validation';
 
 export const updateProfileSchema = z
     .object({
@@ -14,21 +14,20 @@ export const updateProfileSchema = z
             )
             .optional(),
 
-        displayName: z
+        displayName: z.string().trim().min(2).max(50).nullable().optional(),
+
+        bio: z.string().trim().min(1).max(300).nullable().optional(),
+
+        avatarUrl: z
             .string()
             .trim()
-            .min(2, 'Display name must be at least 2 characters')
-            .max(50, 'Display name must be at most 50 characters')
+            .url('Avatar must be a valid URL')
+            .refine(
+                (value) => /^https?:\/\//i.test(value),
+                'Avatar must use an HTTP or HTTPS URL',
+            )
+            .nullable()
             .optional(),
-
-        bio: z
-            .string()
-            .trim()
-            .min(1, 'Bio is required')
-            .max(300, 'Bio must be at most 300 characters')
-            .optional(),
-
-        avatarUrl: z.string().url('Avatar must be a valid URL').optional(),
     })
     .refine(
         (data) =>
@@ -72,12 +71,21 @@ export const updateSettingsSchema = z
             .optional(),
     })
     .refine(
-        (data) => data.preferences !== undefined || data.privacy !== undefined,
+        (data) =>
+            data.preferences?.theme !== undefined ||
+            data.preferences?.emailNotifications !== undefined ||
+            data.privacy?.publicProfile !== undefined ||
+            data.privacy?.publicGarage !== undefined,
         {
             message: 'At least one settings field is required',
         },
     );
 
+export const updatePrimaryCarSchema = z.object({
+    carId: objectIdSchema.nullable(),
+});
+
+export type UpdatePrimaryCarInput = z.infer<typeof updatePrimaryCarSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;

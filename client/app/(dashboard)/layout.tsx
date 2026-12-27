@@ -1,9 +1,14 @@
+import type {Metadata} from 'next';
 import type {ReactNode} from 'react';
-import {redirect} from 'next/navigation';
-import {headers} from 'next/headers';
+
 import {getServerAuthenticatedUser} from '@/lib/auth/server-auth';
 import DashboardNavbar from '@/components/layout/DashboardNavbar';
-import {isUnauthorizedError} from '@/lib/errors';
+import SkipToContent from '@/components/layout/SkipToContent';
+import {AuthProvider} from '@/context/AuthContext';
+
+export const metadata: Metadata = {
+    robots: {index: false},
+};
 
 type DashboardLayoutProps = {
     children: ReactNode;
@@ -12,25 +17,15 @@ type DashboardLayoutProps = {
 export default async function DashboardLayout({
     children,
 }: DashboardLayoutProps) {
-    const requestHeaders = await headers();
-    const currentPath = requestHeaders.get('x-current-path') ?? '/garage';
-
-    try {
-        await getServerAuthenticatedUser();
-    } catch (error) {
-        if (isUnauthorizedError(error)) {
-            redirect(
-                `/api/auth/refresh?returnTo=${encodeURIComponent(currentPath)}`,
-            );
-        }
-
-        throw error;
-    }
+    const user = await getServerAuthenticatedUser();
 
     return (
-        <>
+        <AuthProvider initialUser={user}>
+            <SkipToContent />
             <DashboardNavbar />
-            {children}
-        </>
+            <div id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+            </div>
+        </AuthProvider>
     );
 }

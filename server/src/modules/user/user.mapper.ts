@@ -15,10 +15,12 @@ export const toUserResponse = (user: HydratedDocument<IUser>) => ({
     id: user._id.toString(),
     email: user.email,
     isEmailVerified: user.isEmailVerified,
+    canChangePassword: Boolean(user.passwordHash),
     username: user.username,
     displayName: user.displayName,
     bio: user.bio,
     avatarUrl: user.avatarUrl,
+    primaryCarId: user.primaryCarId?.toString() ?? null,
     preferences: {
         theme: user.preferences?.theme ?? 'system',
         emailNotifications: user.preferences?.emailNotifications ?? true,

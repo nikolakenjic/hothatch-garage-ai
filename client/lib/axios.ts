@@ -23,9 +23,17 @@ type RetryableRequestConfig = InternalAxiosRequestConfig & {
 
 let refreshPromise: Promise<void> | null = null;
 
-const refreshAccessToken = async (): Promise<void> => {
-    await sameOriginApi.post('/api/auth/refresh');
-};
+export function refreshAccessToken(): Promise<void> {
+    if (!refreshPromise) {
+        refreshPromise = sameOriginApi.post('/api/auth/refresh')
+            .then(() => undefined)
+            .finally(() => {
+                refreshPromise = null;
+            });
+    }
+
+    return refreshPromise;
+}
 
 api.interceptors.response.use(
     (response) => response,
@@ -49,13 +57,7 @@ api.interceptors.response.use(
         originalRequest._retry = true;
 
         try {
-            if (!refreshPromise) {
-                refreshPromise = refreshAccessToken().finally(() => {
-                    refreshPromise = null;
-                });
-            }
-
-            await refreshPromise;
+            await refreshAccessToken();
 
             return api(originalRequest);
         } catch (refreshError) {

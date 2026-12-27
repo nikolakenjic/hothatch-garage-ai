@@ -1,10 +1,13 @@
-import mongoose from 'mongoose';
+import mongoose, {type SortOrder} from 'mongoose';
 import {NOT_FOUND} from '../../constants/http';
 import {AppError} from '../../utils/AppError';
 import {Modification} from '../modification/modification.model';
+import {getPerCarModificationStats} from '../modification/modification.stats';
+import {CarPhoto} from './car-photo.model';
 import {Car} from './car.model';
 import {CreateCarInput, GetMyCarsQuery, UpdateCarInput} from './car.validation';
 import {AIRecommendation} from '../ai/ai.model';
+import {User} from '../auth/user.model';
 
 const escapeRegex = (value: string) =>
     value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -17,6 +20,19 @@ export const createCarService = async (
         user: userId,
         ...data,
     });
+};
+
+const garageSort: Record<GetMyCarsQuery['sort'], Record<string, SortOrder>> = {
+    recent: {createdAt: -1, _id: -1},
+    oldest: {createdAt: 1, _id: 1},
+    'year-desc': {year: -1, _id: -1},
+    'year-asc': {year: 1, _id: 1},
+};
+
+const emptyModificationStats = {
+    totalModifications: 0,
+    totalRecordedCost: 0,
+    recordedCostCount: 0,
 };
 
 export const getMyCarsService = async (
@@ -45,18 +61,26 @@ export const getMyCarsService = async (
     if (query.drivetrain) filter.drivetrain = query.drivetrain;
 
     const [cars, totalCars] = await Promise.all([
-        Car.find(filter).sort({createdAt: -1}).skip(skip).limit(limit),
+        Car.find(filter).sort(garageSort[query.sort]).skip(skip).limit(limit),
         Car.countDocuments(filter),
     ]);
 
+    const pagination = {
+        totalCars,
+        currentPage: page,
+        totalPages: Math.ceil(totalCars / limit),
+        limit,
+    };
+    if (!query.includeStats) return {cars, pagination};
+
+    const stats = await getPerCarModificationStats(cars.map((car) => car._id));
     return {
-        cars,
-        pagination: {
-            totalCars,
-            currentPage: page,
-            totalPages: Math.ceil(totalCars / limit),
-            limit,
-        },
+        cars: cars.map((car) => ({
+            ...car.toObject(),
+            modificationStats: stats.get(car._id.toString()) ?? emptyModificationStats,
+        })),
+        pagination,
+
     };
 };
 
@@ -80,7 +104,9 @@ export const updateCarService = async (
 ) => {
     const car = await findOwnedCarOrFail(carId, userId);
 
-    car.set(data);
+    for (const [field, value] of Object.entries(data)) {
+        car.set(field, value === null ? undefined : value);
+    }
 
     await car.save();
 
@@ -114,6 +140,12 @@ export const deleteCarService = async (carId: string, userId: string) => {
             await AIRecommendation.deleteMany({car: car._id}, {session});
 
             await car.deleteOne({session});
+            await CarPhoto.deleteOne({_id: car._id}, {session});
+            await User.updateOne(
+                {_id: userId, primaryCarId: car._id},
+                {$set: {primaryCarId: null}},
+                {session},
+            );
         });
     } finally {
         await session.endSession();

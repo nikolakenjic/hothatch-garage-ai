@@ -1,8 +1,14 @@
 import mongoose, {Schema} from 'mongoose';
 
 export type FuelType = 'petrol' | 'diesel' | 'hybrid' | 'electric';
-export type Transmission = 'manual' | 'automatic' | 'dsg';
+export type Transmission = 'manual' | 'automatic';
 export type Drivetrain = 'fwd' | 'rwd' | 'awd';
+
+export interface CarPhotoMetadata {
+    width: number;
+    height: number;
+    updatedAt: Date;
+}
 
 export interface ICar {
     user: mongoose.Types.ObjectId;
@@ -15,9 +21,19 @@ export interface ICar {
     torque?: number;
     transmission?: Transmission;
     drivetrain?: Drivetrain;
+    photo?: CarPhotoMetadata;
     createdAt: Date;
     updatedAt: Date;
 }
+
+const carPhotoMetadataSchema = new Schema<CarPhotoMetadata>(
+    {
+        width: {type: Number, required: true},
+        height: {type: Number, required: true},
+        updatedAt: {type: Date, required: true},
+    },
+    {_id: false},
+);
 
 const carSchema = new Schema<ICar>(
     {
@@ -68,6 +84,7 @@ const carSchema = new Schema<ICar>(
             type: String,
             enum: ['fwd', 'rwd', 'awd'],
         },
+        photo: carPhotoMetadataSchema,
     },
     {
         timestamps: true,
