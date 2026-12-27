@@ -11,6 +11,7 @@ import PublicProfileStats from './_components/PublicProfileStats';
 
 export const metadata: Metadata = {
     title: 'Public profile',
+    robots: {index: false},
     description: 'View the profile and garage details this owner has chosen to share.',
 };
 

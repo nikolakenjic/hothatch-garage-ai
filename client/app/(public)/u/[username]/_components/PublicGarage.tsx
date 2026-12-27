@@ -52,7 +52,7 @@ function PublicVehicleCard({car, username}: {car: PublicCar; username: string}) 
     return (
         <article className="h-full overflow-hidden rounded-2xl border border-border-subtle bg-surface">
             <VehiclePhoto
-                src={publicVehiclePhotoUrl(username, car.id, car.photo)}
+                src={publicVehiclePhotoUrl(username, car.id, car.photo, 'thumbnail')}
                 alt={`Photo of ${name}`}
                 className="aspect-video rounded-none border-0 border-b border-border-subtle"
             />

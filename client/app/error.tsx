@@ -4,16 +4,8 @@ import {AlertTriangle, RotateCcw} from 'lucide-react';
 import type {ErrorInfo} from 'next/error';
 
 import {Button} from '@/components/ui/button';
-import {useAuth} from '@/context/AuthContext';
 
-export default function GlobalError({unstable_retry}: ErrorInfo) {
-    const {refreshUser} = useAuth();
-
-    const handleRetry = () => {
-        refreshUser();
-        unstable_retry();
-    };
-
+export default function RootRouteError({unstable_retry}: ErrorInfo) {
     return (
         <main className="page-shell">
             <div className="page-container flex min-h-[70vh] items-center justify-center py-12">
@@ -29,7 +21,7 @@ export default function GlobalError({unstable_retry}: ErrorInfo) {
                         continue where you left off.
                     </p>
 
-                    <Button type="button" className="mt-6" onClick={handleRetry}>
+                    <Button type="button" className="mt-6" onClick={unstable_retry}>
                         <RotateCcw className="size-4" aria-hidden="true" />
                         Try again
                     </Button>

@@ -26,7 +26,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {useAuth} from '@/context/AuthContext';
-import type {AuthUser} from '@/types/auth';
 import BrandLink from './BrandLink';
 
 const navigationItems = [
@@ -47,11 +46,10 @@ const navigationItems = [
     },
 ];
 
-export default function DashboardNavbar({initialUser}: {initialUser: AuthUser}) {
+export default function DashboardNavbar() {
     const pathname = usePathname();
     const {theme, setTheme} = useTheme();
-    const {user: currentUser, isLoading, logout} = useAuth();
-    const user = isLoading ? initialUser : currentUser;
+    const {user, logout} = useAuth();
 
     if (!user) {
         return null;

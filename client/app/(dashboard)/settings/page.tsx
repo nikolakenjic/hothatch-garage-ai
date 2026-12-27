@@ -24,19 +24,7 @@ const sections = [
 const sectionClass = 'min-w-0';
 
 export default function SettingsPage() {
-    const {user, isLoading} = useAuth();
-
-    if (isLoading) {
-        return (
-            <main className="page-shell">
-                <PageContainer className="page-content">
-                    <div role="status" className="h-72 rounded-2xl border border-border-subtle bg-surface motion-safe:animate-pulse">
-                        <span className="sr-only">Loading account settings</span>
-                    </div>
-                </PageContainer>
-            </main>
-        );
-    }
+    const {user} = useAuth();
 
     if (!user) {
         return (

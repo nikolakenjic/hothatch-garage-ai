@@ -7,6 +7,11 @@ import {PageContainer} from '@/components/layout';
 import {getServerCookieHeader} from '@/lib/auth/server-auth';
 import AiService from '@/services/ai.service';
 
+export const metadata = {
+    title: 'Saved AI advice',
+    description: 'Revisit your car recommendations, build plans and upgrade advice.',
+};
+
 type Props = {
     searchParams?: Promise<{page?: string | string[]}>;
 };

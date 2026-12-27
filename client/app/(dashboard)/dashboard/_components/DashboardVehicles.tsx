@@ -65,7 +65,7 @@ function VehicleLink({car}: {car: Car}) {
             className="keyboard-focus group flex min-w-0 items-center gap-3 rounded-lg py-3 hover:text-primary sm:gap-4"
         >
             <VehiclePhoto
-                src={ownedVehiclePhotoUrl(car)}
+                src={ownedVehiclePhotoUrl(car, 'thumbnail')}
                 className="size-11 shrink-0"
                 iconClassName="size-5"
             />

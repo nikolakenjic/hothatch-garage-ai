@@ -49,12 +49,6 @@ export default class AuthService {
         return BaseService.get<MeResponse>(`${this.ENDPOINT}/me`, config);
     }
 
-    static async getClientMe(): Promise<MeResponse> {
-        const response = await sameOriginApi.get<MeResponse>('/api/auth/me');
-
-        return response.data;
-    }
-
     // static async logout(): Promise<LogoutResponse> {
     //     return BaseService.create<LogoutResponse>(
     //         `${this.ENDPOINT}/logout`,

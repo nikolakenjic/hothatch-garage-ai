@@ -6,7 +6,7 @@ export default function DashboardLoading() {
             <PageContainer className="page-content">
                 <div
                     role="status"
-                    aria-label="Loading dashboard"
+                    aria-label="Loading page"
                     className="space-y-6"
                 >
                     <div className="h-10 w-56 motion-safe:animate-pulse rounded-lg bg-surface" />

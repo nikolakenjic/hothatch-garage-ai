@@ -11,10 +11,35 @@ import GaragePreview from '@/components/landing/GaragePreview';
 import {Button} from '@/components/ui/button';
 import {APP_NAME} from '@/lib/constants';
 
+const title = `${APP_NAME} | Plan your next upgrade`;
+const description =
+    'Keep your hot hatch specifications, modifications and costs in one garage. Get AI advice based on your car, goals and budget.';
+const heroAlt = 'Graphite hot hatch parked in a blue-lit garage';
+const socialImage = {
+    url: '/hothatch-garage-hero.webp',
+    width: heroPhoto.width,
+    height: heroPhoto.height,
+    alt: heroAlt,
+};
+
 export const metadata: Metadata = {
-    title: {absolute: `${APP_NAME} | Plan your next upgrade`},
-    description:
-        'Keep your hot hatch specifications, modifications and costs in one garage. Get AI advice based on your car, goals and budget.',
+    title: {absolute: title},
+    description,
+    alternates: {canonical: '/'},
+    openGraph: {
+        type: 'website',
+        url: '/',
+        siteName: APP_NAME,
+        title,
+        description,
+        images: [socialImage],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [socialImage],
+    },
 };
 
 const features = [
@@ -68,10 +93,11 @@ export default async function HomePage() {
                         <div className="relative mt-2 aspect-[4/3] sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-4/5">
                             <Image
                                 src={heroPhoto}
-                                alt="Graphite hot hatch parked in a blue-lit garage"
+                                alt={heroAlt}
                                 fill
                                 sizes="(max-width: 1023px) 100vw, (max-width: 1280px) 80vw, 976px"
-                                preload
+                                loading="eager"
+                                fetchPriority="high"
                                 className="object-cover object-[right_57%]"
                             />
                             <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-background via-transparent via-25% to-transparent lg:bg-linear-to-r lg:via-background/15 lg:via-35%" />
@@ -122,7 +148,7 @@ export default async function HomePage() {
                             </div>
                         </div>
                         <Button asChild size="lg" className="w-fit">
-                            <Link href={hasSession ? '/garage' : '/register'}>
+                            <Link href={hasSession ? '/garage' : '/register'} prefetch={false}>
                                 {hasSession ? 'Open garage' : 'Start your garage'}
                                 <ArrowRight aria-hidden="true" />
                             </Link>
