@@ -8,6 +8,11 @@ import AiService from '@/services/ai.service';
 import AIFeatureCard from './_components/AIFeatureCard';
 import RecentRecommendation from './_components/RecentRecommendation';
 
+export const metadata = {
+    title: 'AI Advisor',
+    description: 'Find your next hot hatch or plan upgrades for a car you own.',
+};
+
 const tools = [
     {
         title: 'Recommend a car',

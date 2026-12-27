@@ -47,6 +47,7 @@ export default function CarHeader({car, isPrimary}: {car: Car; isPrimary: boolea
 
                 <VehiclePhoto
                     src={ownedVehiclePhotoUrl(car)}
+                    loading="eager"
                     alt={`Photo of ${name}`}
                     className="aspect-video rounded-none border-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:aspect-auto lg:min-h-80"
                     imageClassName="object-contain"

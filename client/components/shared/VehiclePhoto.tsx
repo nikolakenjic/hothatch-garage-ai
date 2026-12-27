@@ -9,6 +9,7 @@ import {cn} from '@/lib/utils';
 type VehiclePhotoProps = {
     src?: string;
     alt?: string;
+    loading?: 'lazy' | 'eager';
     className?: string;
     imageClassName?: string;
     iconClassName?: string;
@@ -18,6 +19,7 @@ type VehiclePhotoProps = {
 export default function VehiclePhoto({
     src,
     alt = '',
+    loading = 'lazy',
     className,
     imageClassName,
     iconClassName,
@@ -29,16 +31,24 @@ export default function VehiclePhoto({
             className,
         )}>
             {src
-                ? <PhotoImage key={src} src={src} alt={alt} className={imageClassName} iconClassName={iconClassName} />
+                ? <PhotoImage
+                    key={src}
+                    src={src}
+                    alt={alt}
+                    loading={loading}
+                    className={imageClassName}
+                    iconClassName={iconClassName}
+                />
                 : <PhotoPlaceholder className={iconClassName} />}
             {children}
         </div>
     );
 }
 
-function PhotoImage({src, alt, className, iconClassName}: {
+function PhotoImage({src, alt, loading, className, iconClassName}: {
     src: string;
     alt: string;
+    loading: 'lazy' | 'eager';
     className?: string;
     iconClassName?: string;
 }) {
@@ -52,6 +62,7 @@ function PhotoImage({src, alt, className, iconClassName}: {
             src={src}
             alt={alt}
             fill
+            loading={loading}
             unoptimized
             className={cn('object-cover', className)}
             onError={() => setFailed(true)}

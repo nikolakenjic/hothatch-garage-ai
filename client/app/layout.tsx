@@ -2,10 +2,11 @@ import type {Metadata} from 'next';
 import {Geist, Space_Grotesk} from 'next/font/google';
 import './globals.css';
 
-import AppProviders from '@/components/providers/AppProviders';
+import ThemeProvider from '@/components/providers/ThemeProvider';
 
 import {Toaster} from '@/components/ui/sonner';
 import {APP_NAME} from '@/lib/constants';
+import {siteUrl} from '@/lib/site';
 
 const geist = Geist({
     variable: '--font-geist-sans',
@@ -18,6 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+    metadataBase: siteUrl,
     title: {
         default: APP_NAME,
         template: `%s | ${APP_NAME}`,
@@ -40,10 +42,10 @@ export default function RootLayout({
                 suppressHydrationWarning
                 className="flex min-h-full flex-col font-sans"
             >
-                <AppProviders>
+                <ThemeProvider>
                     {children}
                     <Toaster />
-                </AppProviders>
+                </ThemeProvider>
             </body>
         </html>
     );

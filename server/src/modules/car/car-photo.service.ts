@@ -15,6 +15,7 @@ export const photoFormats = {
 } as const;
 
 type PhotoFormat = (typeof photoFormats)[keyof typeof photoFormats];
+const thumbnailSize = 640;
 
 const jpegHeader = Buffer.from([0xff, 0xd8, 0xff]);
 const pngHeader = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -52,17 +53,27 @@ async function optimizePhoto(data: Buffer, format: PhotoFormat) {
         });
 }
 
-export async function getOwnedCarPhoto(carId: string, userId: string | mongoose.Types.ObjectId) {
+export async function getOwnedCarPhoto(
+    carId: string,
+    userId: string | mongoose.Types.ObjectId,
+    useThumbnail = false,
+) {
     const car = await Car.exists({_id: carId, user: userId, photo: {$exists: true}});
     if (!car) throw new AppError('Vehicle photo not found', NOT_FOUND);
 
-    const photo = await CarPhoto.findById(car._id);
+    if (useThumbnail) {
+        const preview = await CarPhoto.findById(car._id).select('thumbnail');
+        if (preview?.thumbnail) return preview.thumbnail;
+    }
+
+    // Older uploads and images already within the thumbnail size use the original.
+    const photo = await CarPhoto.findById(car._id).select('data');
     if (!photo) throw new AppError('Vehicle photo not found', NOT_FOUND);
 
     return photo.data;
 }
 
-export async function getPublicCarPhoto(carId: string, username: string) {
+export async function getPublicCarPhoto(carId: string, username: string, useThumbnail = false) {
     const user = await User.exists({
         username: username.toLowerCase(),
         'privacy.publicProfile': true,
@@ -70,7 +81,7 @@ export async function getPublicCarPhoto(carId: string, username: string) {
     });
     if (!user) throw new AppError('Vehicle photo not found', NOT_FOUND);
 
-    return getOwnedCarPhoto(carId, user._id);
+    return getOwnedCarPhoto(carId, user._id, useThumbnail);
 }
 
 export async function saveCarPhoto(carId: string, userId: string, body: Buffer, format: PhotoFormat) {
@@ -79,6 +90,13 @@ export async function saveCarPhoto(carId: string, userId: string, body: Buffer, 
         throw new AppError('Vehicle not found', NOT_FOUND);
     }
     const {data, info} = await optimizePhoto(body, format);
+    const needsThumbnail = Math.max(info.width, info.height) > thumbnailSize;
+    const thumbnail = needsThumbnail
+        ? await sharp(data)
+            .resize({width: thumbnailSize, height: thumbnailSize, fit: 'inside'})
+            .webp({quality: 78})
+            .toBuffer()
+        : undefined;
     const photo = {width: info.width, height: info.height, updatedAt: new Date()};
 
     await mongoose.connection.transaction(async (session) => {
@@ -89,7 +107,10 @@ export async function saveCarPhoto(carId: string, userId: string, body: Buffer, 
         ).select('_id');
         if (!car) throw new AppError('Vehicle not found', NOT_FOUND);
 
-        await CarPhoto.updateOne({_id: car._id}, {$set: {data}}, {session, upsert: true});
+        const photoUpdate = thumbnail && thumbnail.length < data.length
+            ? {$set: {data, thumbnail}}
+            : {$set: {data}, $unset: {thumbnail: 1}};
+        await CarPhoto.updateOne({_id: car._id}, photoUpdate, {session, upsert: true});
     });
     return photo;
 }

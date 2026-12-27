@@ -335,6 +335,10 @@ The backend provides authenticated CRUD APIs for vehicles and their modification
 | DELETE | `/cars/:id/photo` | Owner can remove the photo |
 | GET | `/users/:username/cars/:id/photo` | Available while the profile and garage are public |
 
+Both photo reads accept `?size=thumbnail` for a smaller WebP on vehicle cards.
+Older uploads and photos already within the thumbnail size return the original
+when a thumbnail is unavailable. The same access rules apply to either size.
+
 Send the image as the raw request body with `Content-Type: image/jpeg`, `image/png`, or `image/webp`. The API accepts one static image up to 4 MB (4,000,000 bytes) and 24 megapixels. The server stores a WebP up to 1600 pixels on the longest edge in MongoDB, with image metadata such as EXIF and GPS removed. Vehicle responses include optional `photo` metadata with the dimensions and last update time.
 
 Resources are associated with their owners, and protected operations enforce ownership checks.

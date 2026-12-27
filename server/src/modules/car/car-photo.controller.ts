@@ -37,13 +37,21 @@ function sendPhoto(res: Response, photo: Buffer) {
 
 export const getVehiclePhoto = catchAsync(async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
-    const photo = await getOwnedCarPhoto(req.params.id as string, getUserId(req));
+    const photo = await getOwnedCarPhoto(
+        req.params.id as string,
+        getUserId(req),
+        req.query.size === 'thumbnail',
+    );
     sendPhoto(res, photo);
 });
 
 export const getPublicVehiclePhoto = catchAsync(async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
-    const photo = await getPublicCarPhoto(req.params.id as string, req.params.username as string);
+    const photo = await getPublicCarPhoto(
+        req.params.id as string,
+        req.params.username as string,
+        req.query.size === 'thumbnail',
+    );
     sendPhoto(res, photo);
 });
 

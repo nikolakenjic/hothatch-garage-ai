@@ -55,7 +55,7 @@ export default function CarCard({car, view, isPrimary, primarySelectionPending, 
                 )}
             >
                 <VehiclePhoto
-                    src={ownedVehiclePhotoUrl(car)}
+                    src={ownedVehiclePhotoUrl(car, 'thumbnail')}
                     className={isList ? 'h-24 md:h-18' : 'aspect-[16/9]'}
                     iconClassName={isList ? 'size-7' : 'size-10'}
                 >
